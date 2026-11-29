@@ -13,6 +13,8 @@ body:has(.admin-page, .admin-login-page, .admin-setup) .assistant-launcher { dis
 .admin-login-form input { width: 100%; min-height: 50px; padding: 12px 15px; border: 1px solid var(--v4-border); border-radius: 14px; background: var(--v4-glass-strong); color: var(--fg); }
 .admin-login-form .button { margin-top: 14px; }
 .admin-login-form p { color: var(--mac-red); font-size: 13px; text-align: center; }
+.admin-forgot-link { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); text-align: center; text-decoration: none; transition: color .15s; }
+.admin-forgot-link:hover { color: var(--accent); }
 .admin-setup { align-content: center; }
 .admin-setup code { padding: 2px 5px; border-radius: 5px; background: var(--v4-glass-strong); }
 
