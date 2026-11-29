@@ -55,7 +55,7 @@ export function SiteHeader({ name, navigation, allPages }: { name: string; navig
         <div className="header-actions">
           <button type="button" className="icon-button command-trigger" aria-label="Open quick navigation" title="Quick navigation (⌘ / Ctrl K)" onClick={() => { setSearch(""); setCommandOpen(true); }}><Icon name="command" size={17} /></button>
           <ThemeToggle />
-          <Link href="/hire-me" className="button button-small header-hire">Hire me <Icon name="arrow-up-right" size={15} /></Link>
+          <Link href="/hire-me" className="button button-small header-hire">Collaborate <Icon name="arrow-up-right" size={15} /></Link>
           <button ref={menuTrigger} type="button" className="icon-button mobile-menu-trigger" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} aria-controls="mobile-nav" onClick={() => setMobileOpen((open) => !open)}><Icon name={mobileOpen ? "close" : "menu"} size={22} /></button>
         </div>
       </div>

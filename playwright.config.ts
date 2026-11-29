@@ -11,6 +11,9 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:3000",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROME_PATH || "/home/ss/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome",
+    },
   },
   webServer: {
     command: "npm run start -- --port 3000",

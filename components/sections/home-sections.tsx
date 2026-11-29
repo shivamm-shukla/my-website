@@ -13,10 +13,9 @@ export function HeroSection({ content }: { content: SiteContent }) {
   const availableSocials = content.socials.filter((social) => social.url);
   return <section className="hero-section site-container" aria-labelledby="hero-heading">
     <div className="hero-copy">
-      <span className="availability hero-availability"><span className="availability-dot" />{content.profile.availability}</span>
       <h1 id="hero-heading"><span>{hero.title}</span><span className="hero-emphasis">{hero.emphasis}</span></h1>
       <p className="hero-description">{hero.description}</p>
-      <div className="hero-actions"><a href="#work" className="button">See my work <Icon name="arrow-right" size={17} /></a><a href="#hire" className="button button-secondary">Hire me</a></div>
+      <div className="hero-actions"><a href="#work" className="button">See my work <Icon name="arrow-right" size={17} /></a><Link href="/hire-me" className="button button-secondary">Collaborate</Link></div>
       {availableSocials.length > 0 && <SocialLinks links={availableSocials} />}
     </div>
     <HeroScene />

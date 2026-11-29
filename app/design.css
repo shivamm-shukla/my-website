@@ -218,7 +218,7 @@ body::before {
   .project-description { font-size: 15px; }
   .journey-grid { grid-template-columns: 1fr; gap: 40px; margin-top: 40px; }
   .journey-item { padding-left: 80px; }
-  .journey-icon { position: absolute; left: 0; top: 4px; width: 52px; height: 52px; border-radius: 18px; }
+  .journey-item .journey-icon { position: absolute; left: 0; top: 4px; width: 52px; height: 52px; border-radius: 18px; }
   .journey-item:not(:last-child)::after { left: 25px; top: 76px; bottom: -16px; height: auto; width: 1px; right: auto; }
   .journey-subtitle { margin-top: 0; }
   .journey-item h3 { font-size: 24px; }

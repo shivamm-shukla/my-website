@@ -21,7 +21,7 @@ export const siteContent: SiteContent = {
   footerNavigation: [
     { label: "Home", href: "/" }, { label: "About", href: "/about" },
     { label: "Work", href: "/work" }, { label: "Posts", href: "/posts" },
-    { label: "Blog", href: "/blog" }, { label: "Hire me", href: "/hire-me" },
+    { label: "Blog", href: "/blog" }, { label: "Collaborate", href: "/hire-me" },
     { label: "Resume", href: "/resume" }, { label: "Contact", href: "/contact" },
   ],
   socials: [
