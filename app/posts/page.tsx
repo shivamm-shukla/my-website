@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Script from "next/script";
 import { getPublishedPosts, getSiteContent } from "@/lib/content/repository";
 import { sanitizePostEmbed } from "@/lib/markdown";
 import { PostsWall } from "@/components/sections/posts-wall";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await getSiteContent();
-  return { title: content.home.posts.title, description: content.home.posts.description, alternates: { canonical: "/posts" } };
+  return pageMetadata({ title: "Posts", description: "Posts by Shivam Shukla on LinkedIn and X, collected in one place.", path: "/posts" });
 }
 
 export default async function PostsPage() {

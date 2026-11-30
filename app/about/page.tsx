@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { getSiteContent } from "@/lib/content/repository";
@@ -6,11 +7,7 @@ import { Icon } from "@/components/ui/icon";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getSiteContent();
-  return {
-    title: "About",
-    description: content.pages.about.introduction,
-    alternates: { canonical: "/about" },
-  };
+  return pageMetadata({ title: "About", description: content.pages.about.introduction, path: "/about" });
 }
 
 export default async function AboutPage() {

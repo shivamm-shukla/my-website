@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl),
     title: { default: title, template: `%s — ${content.profile.name}` },
     description,
-    alternates: { canonical: "/" },
+    alternates: { canonical: "/", types: { "application/rss+xml": "/rss.xml" } },
     robots: blockIndexing ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: { type: "website", siteName: content.profile.name, locale: "en_IN", title, description, url: siteUrl, images: [{ url: image, width: 1200, height: 630, alt: title }] },
     twitter: { card: "summary_large_image", images: [image] },
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const content = await getSiteContent();
   const structuredData = [
     { "@context": "https://schema.org", "@type": "WebSite", name: content.profile.name, url: `${siteUrl}/` },
-    { "@context": "https://schema.org", "@type": "Person", name: content.profile.name, url: siteUrl, image: `${siteUrl}/icon.png`, description: content.profile.description, alumniOf: [{ "@type": "CollegeOrUniversity", name: "Sitare University" }, { "@type": "EducationalOrganization", name: "Jawahar Navodaya Vidyalaya" }], knowsAbout: ["Product development", "Web development", "Mobile applications", "Artificial intelligence"] },
+    { "@context": "https://schema.org", "@type": "Person", name: content.profile.name, url: siteUrl, image: `${siteUrl}/icon.png`, ...(content.socials.some((link) => link.url && /^https?:/.test(link.url)) ? { sameAs: content.socials.filter((link) => link.url && /^https?:/.test(link.url)).map((link) => link.url) } : {}), description: content.profile.description, alumniOf: [{ "@type": "CollegeOrUniversity", name: "Sitare University" }, { "@type": "EducationalOrganization", name: "Jawahar Navodaya Vidyalaya" }], knowsAbout: ["Product development", "Web development", "Mobile applications", "Artificial intelligence"] },
   ];
   return <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth"><head><script dangerouslySetInnerHTML={{ __html: themeInitialiser }} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} /></head><body id="top"><ThemeProvider><a href="#main-content" className="skip-link">Skip to content</a><SiteHeader name={content.profile.name} navigation={content.navigation} allPages={content.footerNavigation} />{children}<SiteFooter content={content} /><ClientEnhancements assistantEnabled={content.assistantEnabled} shareTemplate={content.shareTemplate}/></ThemeProvider></body></html>;
 }

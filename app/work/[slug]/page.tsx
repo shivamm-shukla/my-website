@@ -6,10 +6,16 @@ import { getSiteContent, isPreview, siteUrl } from "@/lib/content/repository";
 import { Icon } from "@/components/ui/icon";
 import { VideoPlayer } from "@/components/ui/video-player";
 import { parseVideoUrl } from "@/lib/video";
+import { pageMetadata } from "@/lib/seo";
 import { ProjectArt } from "@/components/sections/project-art";
 
 export async function generateStaticParams() { return (await getSiteContent()).projects.map(({ slug }) => ({ slug })); }
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const { slug } = await params; const project = (await getSiteContent()).projects.find((item) => item.slug === slug); if (!project) return {}; return { title: project.title, description: project.summary, alternates: { canonical: `/work/${slug}` }, openGraph: { title: project.title, description: project.summary, images: [`/api/og?title=${encodeURIComponent(project.title)}`] }, twitter: { card: "summary_large_image", images: [`/api/og?title=${encodeURIComponent(project.title)}`] } }; }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = (await getSiteContent()).projects.find((item) => item.slug === slug);
+  if (!project) return {};
+  return pageMetadata({ title: project.title, description: project.summary || project.headline, path: `/work/${slug}`, image: project.bannerUrl || project.coverUrl });
+}
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -28,7 +34,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   ];
   const featureContent = project.features.map((item) => { const [title, ...body] = item.split("::"); return { title: title.trim(), body: body.join("::").trim() }; });
   const processContent = project.processSteps.map((item) => { const [title, ...body] = item.split("::"); return { title: title.trim(), body: body.join("::").trim() }; });
+  const projectUrl = `${siteUrl}/work/${project.slug}`;
+  const jsonLd = [
+    { "@context": "https://schema.org", "@type": "CreativeWork", name: project.title, description: project.summary, url: projectUrl, image: project.bannerUrl || project.coverUrl, author: { "@type": "Person", name: content.profile.name, url: siteUrl }, ...(project.externalUrl ? { sameAs: [project.externalUrl] } : {}) },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Work", item: `${siteUrl}/work` }, { "@type": "ListItem", position: 2, name: project.title, item: projectUrl }] },
+  ];
   return <main id="main-content" className={`inner-page case-page case-${project.treatment}`}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     <article className="project-story site-container">
       <Link href="/work" className="back-link"><Icon name="arrow-left" size={16}/>Work</Link>
       <header className="project-story-header"><span className="project-category">{project.status || project.category}</span><h1>{project.title}</h1><p>{project.headline.replace("\n", " ")}</p><div className="case-actions">{links.slice(0, 2).map((link) => <a key={link.url} className="button button-secondary" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<Icon name="arrow-up-right" size={16}/></a>)}</div></header>

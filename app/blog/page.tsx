@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { getPublishedBlogs, getSiteContent } from "@/lib/content/repository";
 import { BlogBrowser } from "@/components/sections/blog-interactions";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await getSiteContent();
-  return { title: content.home.writing.title, description: content.home.writing.description, alternates: { canonical: "/blog", types: { "application/rss+xml": "/rss.xml" } } };
+  return pageMetadata({ title: "Blog", description: "Articles by Shivam Shukla on building products, developer tools and what he is learning.", path: "/blog", alternates: { types: { "application/rss+xml": "/rss.xml" } } });
 }
 
 export default async function BlogPage() {

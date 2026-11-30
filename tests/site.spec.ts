@@ -48,3 +48,28 @@ test("markdown embeds YouTube links safely and drops unknown iframes", async ({ 
   await page.goto("/blog/sample-carrying-context");
   await expect(page.locator('iframe[src^="https://evil"]')).toHaveCount(0);
 });
+
+test("every public page has its own canonical, Open Graph and Twitter metadata", async ({ page }) => {
+  const titles = new Set<string>();
+  for (const route of publicRoutes) {
+    await page.goto(route);
+    const meta = (selector: string, attr = "content") => page.locator(selector).first().getAttribute(attr);
+    const canonical = await meta('link[rel="canonical"]', "href");
+    expect(canonical, `${route} canonical`).toMatch(new RegExp(`${route === "/" ? "" : route}$`));
+    expect(await meta('meta[property="og:url"]'), `${route} og:url`).toBe(canonical);
+    expect(await meta('meta[name="twitter:title"]'), `${route} twitter:title`).toBe(await meta('meta[property="og:title"]'));
+    expect(await meta('meta[property="og:image"]'), `${route} og:image`).toBeTruthy();
+    expect((await meta('meta[name="description"]'))?.length ?? 0, `${route} description`).toBeGreaterThan(30);
+    expect((await meta('meta[name="description"]'))?.length ?? 0, `${route} description length`).toBeLessThanOrEqual(160);
+    const title = await page.title();
+    expect(title, `${route} title`).not.toMatch(/\.\s+—/);
+    titles.add(title);
+    await expect(page.locator("h1")).toHaveCount(1);
+  }
+  expect(titles.size, "page titles must be unique").toBe(publicRoutes.length);
+});
+
+test("robots.txt keeps the Open Graph image route crawlable", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  if (robots.includes("Sitemap:")) expect(robots).toContain("Allow: /api/og");
+});

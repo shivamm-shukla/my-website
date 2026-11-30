@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteContent } from "@/lib/content/repository";
 import { WorkBrowser } from "@/components/sections/work-browser";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await getSiteContent();
-  return { title: content.home.work.archiveTitle, description: content.home.work.archiveDescription, alternates: { canonical: "/work" } };
+  return pageMetadata({ title: "Work", description: "Projects by Shivam Shukla: Thravia, brg-cli, Jeetlo and more, with case studies, demos and links.", path: "/work" });
 }
 
 export default async function WorkPage() {

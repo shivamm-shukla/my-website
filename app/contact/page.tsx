@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/contact-form";
 import { SocialLinks } from "@/components/ui/social-links";
 import { getSiteContent } from "@/lib/content/repository";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await getSiteContent();
-  return { title: "Contact", description: content.pages.contact.introduction, alternates: { canonical: "/contact" } };
+  return pageMetadata({ title: "Contact", description: "Send Shivam Shukla a message about a project, an idea or a question.", path: "/contact" });
 }
 
 export default async function ContactPage() {
