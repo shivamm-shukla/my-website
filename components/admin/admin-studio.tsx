@@ -28,7 +28,7 @@ const TAB_ICONS = { overview: "folder", blog: "book", posts: "share", projects: 
 
 export function AdminStudio({ posts, blogs, projects, messages, email, content, setupWarnings = [], tab = "overview" }: { posts: Row[]; blogs: Row[]; projects: Row[]; messages: Row[]; email: string; content: SiteContent; setupWarnings?: string[]; tab?: AdminTab }) {
   return <main id="main-content" className="admin-page">
-    <header className="admin-topbar"><div><span className="brand-mark">ss<span>.</span></span><span>Owner studio</span></div><div><a className="admin-topbar-site" href="/" target="_blank" rel="noopener noreferrer">View site</a><span className="admin-email">{email}</span><form action={logoutOwner}><button type="submit">Sign out</button></form></div></header>
+    <header className="admin-topbar"><div><span className="brand-mark">ss<span>.</span></span><span>Owner studio</span><span className="admin-topbar-title">{adminTabs.find((item) => item.id === tab)?.label}</span></div><div><a className="admin-topbar-site" href="/" target="_blank" rel="noopener noreferrer">View site</a><span className="admin-email">{email}</span><form action={logoutOwner}><button type="submit">Sign out</button></form></div></header>
     <div className="admin-shell">
       <nav className="admin-sidebar" aria-label="Studio sections">
         {adminTabs.map((item) => <a key={item.id} href={`/admin?tab=${item.id}`} aria-current={tab === item.id ? "page" : undefined}><Icon name={TAB_ICONS[item.id as keyof typeof TAB_ICONS] ?? "file"} size={20} className="admin-tab-icon" /><b>{item.label}</b>{item.id === "inbox" && messages.length > 0 && <span>{messages.length}</span>}</a>)}
