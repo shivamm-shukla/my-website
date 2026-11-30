@@ -31,8 +31,8 @@ test("contact form exposes useful validation and an honest inbox state", async (
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator("#name-error")).toBeVisible();
   await page.getByLabel("Your name").fill("Shivam Visitor");
-  await page.getByLabel("Email", { exact: true }).fill("visitor@example.com");
-  await page.getByLabel("What do you have in mind?").fill("I would like to discuss a useful product idea with you.");
+  await page.locator("#contact-email").fill("visitor@example.com");
+  await page.locator("#contact-message").fill("I would like to discuss a useful product idea with you.");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator(".form-status-unavailable")).toContainText("not stored");
 });

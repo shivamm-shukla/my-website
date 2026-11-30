@@ -15,7 +15,7 @@ export async function submitContact(_: ContactState, formData: FormData): Promis
   const email = String(formData.get("email") || "").trim();
   const message = String(formData.get("message") || "").trim();
   const company = String(formData.get("company") || "").trim();
-  if (company) return { status: "success", message: "Thanks — your message is in.", errors: {} };
+  if (company) return { status: "success", message: "Thanks, your message is in.", errors: {} };
 
   const errors: ContactState["errors"] = {};
   if (name.length < 2 || name.length > 80) errors.name = "Please enter a name between 2 and 80 characters.";
@@ -24,7 +24,7 @@ export async function submitContact(_: ContactState, formData: FormData): Promis
   if (Object.keys(errors).length) return { status: "error", message: "Please check the highlighted fields.", errors };
 
   const client = createSupabaseAdminClient();
-  if (!client) return { status: "unavailable", message: "The private inbox is being connected. Your message was not stored yet — please use a social contact when its owner-supplied link appears here.", errors: {} };
+  if (!client) return { status: "unavailable", message: "The private inbox is being connected. Your message was not stored yet, please use a social contact when its owner-supplied link appears here.", errors: {} };
   const requestHeaders = await headers();
   const ip = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() || requestHeaders.get("x-real-ip") || "unknown";
   const key = `contact:${createHash("sha256").update(ip).digest("hex")}`;
@@ -36,5 +36,5 @@ export async function submitContact(_: ContactState, formData: FormData): Promis
   await client.from("rate_limits").upsert({ key, count: active ? Number(limit?.count || 0) + 1 : 1, window_start: active ? new Date(windowStart).toISOString() : new Date(now).toISOString(), updated_at: new Date(now).toISOString() });
   const { error } = await client.from("messages").insert({ name, email, message });
   if (error) return { status: "error", message: "The message could not be sent. Please try again shortly.", errors: {} };
-  return { status: "success", message: "Thanks — your message is safely in Shivam’s inbox.", errors: {} };
+  return { status: "success", message: "Thanks, your message is safely in Shivam’s inbox.", errors: {} };
 }

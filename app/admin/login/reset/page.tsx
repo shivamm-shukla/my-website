@@ -9,7 +9,6 @@ export default function ResetPasswordPage() {
     <main id="main-content" className="admin-login-page">
       <div className="admin-login-card">
         <Robot pose="type" />
-        <span className="page-kicker">Almost there</span>
         <h1>Pick a new password.</h1>
         <p>Make it at least 8 characters.</p>
         <ResetPasswordForm />

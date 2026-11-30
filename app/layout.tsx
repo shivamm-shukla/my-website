@@ -20,12 +20,12 @@ const blockIndexing = isPreview;
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getSiteContent();
-  const title = `${content.profile.name} — ${content.home.hero.title} ${content.home.hero.emphasis}`;
+  const title = `${content.profile.name} | ${content.home.hero.title} ${content.home.hero.emphasis}`;
   const description = content.home.hero.description || content.profile.description;
   const image = `/api/og?title=${encodeURIComponent(`${content.home.hero.title} ${content.home.hero.emphasis}`)}`;
   return {
     metadataBase: new URL(siteUrl),
-    title: { default: title, template: `%s — ${content.profile.name}` },
+    title: { default: title, template: `%s | ${content.profile.name}` },
     description,
     alternates: { canonical: "/", types: { "application/rss+xml": "/rss.xml" } },
     robots: blockIndexing ? { index: false, follow: false } : { index: true, follow: true },

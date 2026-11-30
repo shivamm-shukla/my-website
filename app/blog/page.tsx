@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BlogPage() {
   const [articles, content] = await Promise.all([getPublishedBlogs(), getSiteContent()]);
   return <main id="main-content" className="inner-page blog-page">
-    <section className="inner-hero site-container blog-hero"><div><span className="page-kicker">Writing</span><h1>{content.home.writing.title}</h1><p>{content.home.writing.description}</p></div></section>
+    <section className="inner-hero site-container blog-hero"><div><h1>{content.home.writing.title}</h1><p>{content.home.writing.description}</p></div></section>
     <BlogBrowser articles={articles}/>
   </main>;
 }

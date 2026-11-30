@@ -30,15 +30,15 @@ function CurrentFocusCard({ focus }: { focus: EditorialPromotions["focus"] }) {
   if (!focus.label || !focus.title || !focus.description || !focus.projectSlug) return null;
   return <aside className="current-focus-card">
     <span className="focus-orbit" aria-hidden="true"><i/><i/><i/></span>
-    <div><span className="page-kicker">{focus.label}</span><h2>{focus.title}</h2><p>{focus.description}</p><Link href={`/work/${focus.projectSlug}`} className="text-link">{focus.title}<Icon name="arrow-up-right" size={17}/></Link></div>
+    <div><h2>{focus.title}</h2><p>{focus.description}</p><Link href={`/work/${focus.projectSlug}`} className="text-link">{focus.title}<Icon name="arrow-up-right" size={17}/></Link></div>
   </aside>;
 }
 
 export function ThoughtCard({ thought }: { thought: EditorialPromotions["thought"] }) {
   if (!thought.label || !thought.body || !thought.byline) return null;
-  return <aside className="thought-card"><span className="page-kicker">{thought.label}</span><blockquote>{thought.body}</blockquote><span className="thought-byline">{thought.byline}</span></aside>;
+  return <aside className="thought-card"><blockquote>{thought.body}</blockquote><span className="thought-byline">{thought.byline}</span></aside>;
 }
 
 export function WriterCard({ name, description, initials }: { name: string; description: string; initials: string }) {
-  return <aside className="writer-card"><div className="writer-mark" aria-hidden="true">{initials}</div><div><span className="page-kicker">A note from</span><h2>{name}</h2><p>{description}</p><Link href="/about" className="text-link">A little about me<Icon name="arrow-up-right" size={16}/></Link></div></aside>;
+  return <aside className="writer-card"><div className="writer-mark" aria-hidden="true">{initials}</div><div><h2>{name}</h2><p>{description}</p><Link href="/about" className="text-link">A little about me<Icon name="arrow-up-right" size={16}/></Link></div></aside>;
 }

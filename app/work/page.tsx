@@ -9,5 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WorkPage() {
   const content = await getSiteContent();
-  return <main id="main-content" className="inner-page work-page"><section className="inner-hero site-container compact-inner-hero"><span className="page-kicker">{content.home.work.title}</span><h1>{content.home.work.archiveTitle}</h1><p>{content.home.work.archiveDescription}</p></section><section className="site-container work-browser"><WorkBrowser projects={content.projects} /></section></main>;
+  return <main id="main-content" className="inner-page work-page"><section className="inner-hero site-container compact-inner-hero"><h1>{content.home.work.archiveTitle}</h1><p>{content.home.work.archiveDescription}</p></section><section className="site-container work-browser"><WorkBrowser projects={content.projects} /></section></main>;
 }

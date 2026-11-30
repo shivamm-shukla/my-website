@@ -1,4 +1,4 @@
-# Shivam Shukla — verified knowledge
+# Shivam Shukla, verified knowledge
 
 Shivam Shukla is a third-year B.Tech Computer Science student at Sitare University in Lucknow, graduating in May 2028. He builds products for real people, is currently building Thravia.
 

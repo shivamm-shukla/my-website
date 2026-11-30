@@ -150,7 +150,7 @@ export function ArticleToolbar({ content }: { slug?: string; title?: string; con
 export function BlogSubscribeCard({ settings }: { settings: EditorialPromotions["newsletter"] }) {
   const [state, action, pending] = useActionState(subscribeToBlog, initialActionState);
   if (!settings.enabled || !settings.label || !settings.title || !settings.body || !settings.consent || !settings.cta) return null;
-  return <section className="reader-card blog-subscribe-card"><span className="page-kicker">{settings.label}</span><h2>{settings.title}</h2><p>{settings.body}</p><form action={action} className="reader-form"><label>Email address<input type="email" name="email" autoComplete="email" required maxLength={160}/></label><label className="reader-consent"><input type="checkbox" name="consent" required/><span>{settings.consent}</span></label><input type="hidden" name="consent_copy" value={settings.consent}/><div className="reader-honeypot" aria-hidden="true"><label>Company website<input name="company" tabIndex={-1} autoComplete="off"/></label></div><button type="submit" className="button" disabled={pending}>{pending ? "Joining…" : settings.cta}<Icon name="arrow-right" size={17}/></button><p className={`reader-status reader-status-${state.status}`} aria-live="polite">{state.message}</p></form></section>;
+  return <section className="reader-card blog-subscribe-card"><h2>{settings.title}</h2><p>{settings.body}</p><form action={action} className="reader-form"><label>Email address<input type="email" name="email" autoComplete="email" required maxLength={160}/></label><label className="reader-consent"><input type="checkbox" name="consent" required/><span>{settings.consent}</span></label><input type="hidden" name="consent_copy" value={settings.consent}/><div className="reader-honeypot" aria-hidden="true"><label>Company website<input name="company" tabIndex={-1} autoComplete="off"/></label></div><button type="submit" className="button" disabled={pending}>{pending ? "Joining…" : settings.cta}<Icon name="arrow-right" size={17}/></button><p className={`reader-status reader-status-${state.status}`} aria-live="polite">{state.message}</p></form></section>;
 }
 
 export function ArticleBody({ html, url, title }: { html: string; url: string; title: string }) {
@@ -198,7 +198,7 @@ export function ArticleBody({ html, url, title }: { html: string; url: string; t
     };
   }, []);
   const shareQuote = () => {
-    const text = `“${quote}” — ${title}\n${url}`;
+    const text = `“${quote}” by ${title}\n${url}`;
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     setQuote("");
   };
@@ -211,7 +211,7 @@ export function ArticleBody({ html, url, title }: { html: string; url: string; t
 export function ArticleAudience({ slug, comments }: { slug: string; comments: PublicBlogComment[] }) {
   const [commentState, commentAction, commentPending] = useActionState(submitBlogComment, initialActionState);
   return <div className="article-audience">
-    <section className="reader-card discussion-card"><span className="page-kicker">Discussion</span><h2>A thoughtful reply?</h2><p>Comments appear after review. Please keep it kind and useful.</p>
+    <section className="reader-card discussion-card"><h2>A thoughtful reply?</h2><p>Comments appear after review. Please keep it kind and useful.</p>
       {comments.length > 0 ? <ul className="approved-comments">{comments.map((comment) => <li key={comment.id}><strong>{comment.name}</strong><p>{comment.body}</p><time dateTime={comment.createdAt}>{new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(comment.createdAt))}</time></li>)}</ul> : <p className="no-comments">No replies yet.</p>}
       <form action={commentAction} className="reader-form"><input type="hidden" name="slug" value={slug}/><label>Your name<input name="name" autoComplete="name" required minLength={2} maxLength={60}/></label><label>Your comment<textarea name="body" required minLength={10} maxLength={2000} rows={4}/></label><div className="reader-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div><button type="submit" className="button button-secondary" disabled={commentPending}>{commentPending ? "Sending…" : "Send for review"}<Icon name="send" size={16}/></button><p className={`reader-status reader-status-${commentState.status}`} aria-live="polite">{commentState.message}</p></form>
     </section>

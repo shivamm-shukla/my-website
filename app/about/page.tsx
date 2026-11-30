@@ -56,7 +56,6 @@ export default async function AboutPage() {
       <section className="site-container about-hero-section">
         <div className="about-hero-grid">
           <div className="about-intro">
-            <span className="page-kicker">About {content.profile.shortName}</span>
             <h1 id="about-heading">{content.pages.about.title}</h1>
             <p className="about-lead">{content.pages.about.introduction}</p>
             <p className="about-body">{content.pages.about.continuation}</p>
@@ -117,7 +116,6 @@ export default async function AboutPage() {
       {/* 3. Timeline / Milestones */}
       <section className="site-container inner-section about-timeline-section">
         <div className="inner-section-heading">
-          <span>How I got here</span>
           <h2>{content.pages.about.timelineHeading}</h2>
         </div>
         <div className="about-milestones">
@@ -144,7 +142,6 @@ export default async function AboutPage() {
       {/* 4. Capabilities ("What I do") */}
       <section className="site-container inner-section about-capabilities-section">
         <div className="inner-section-heading">
-          <span>What I do</span>
           <h2>{content.pages.about.capabilitiesHeading}</h2>
         </div>
         <div className="about-capabilities-grid">
@@ -163,7 +160,6 @@ export default async function AboutPage() {
       {/* 5. Recognition & Scholarships */}
       <section className="site-container inner-section about-recognition-section">
         <div className="inner-section-heading">
-          <span>Scholarships</span>
           <h2>People who backed the journey.</h2>
         </div>
         <div className="recognition-grid">

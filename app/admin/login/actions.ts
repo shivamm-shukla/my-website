@@ -27,7 +27,7 @@ export async function requestPasswordReset(_: LoginState, formData: FormData): P
     redirectTo: `${siteUrl}/auth/callback?next=/admin/login/reset`,
   });
   if (error) return { error: "Could not send the reset email. Try again." };
-  return { error: "", success: "Check your inbox — a reset link is on the way." };
+  return { error: "", success: "Check your inbox, a reset link is on the way." };
 }
 
 export async function updatePassword(_: LoginState, formData: FormData): Promise<LoginState> {

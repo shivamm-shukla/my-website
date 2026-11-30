@@ -45,6 +45,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     </div>
     {article.links && article.links.length > 0 && <section className="site-container article-resource-links"><h2>Links from this post</h2><div>{article.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<Icon name="arrow-up-right" size={16}/></a>)}</div></section>}
     <section className="site-container article-editorial-extras"><WriterCard name={content.profile.name} description={content.profile.description} initials={content.profile.initials}/></section>
-    {related.length > 0 && <section className="site-container read-next"><div><span className="page-kicker">Keep reading</span><h2>Read next</h2></div><div>{related.map((item) => <Link key={item.slug} href={`/blog/${item.slug}`}><span>{item.tags?.[0] || "Notes"} · {item.readingTime} min read</span><strong>{item.title}</strong><Icon name="arrow-up-right" size={19}/></Link>)}</div></section>}
+    {related.length > 0 && <section className="site-container read-next"><div><h2>Read next</h2></div><div>{related.map((item) => <Link key={item.slug} href={`/blog/${item.slug}`}><span>{item.tags?.[0] || "Notes"} · {item.readingTime} min read</span><strong>{item.title}</strong><Icon name="arrow-up-right" size={19}/></Link>)}</div></section>}
   </main>;
 }

@@ -9,7 +9,6 @@ export default function ForgotPasswordPage() {
     <main id="main-content" className="admin-login-page">
       <div className="admin-login-card">
         <Robot pose="type" />
-        <span className="page-kicker">Forgot password</span>
         <h1>No worries.</h1>
         <p>Enter your owner email and we&rsquo;ll send a reset link.</p>
         <ForgotPasswordForm />

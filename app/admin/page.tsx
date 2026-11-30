@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Owner studio", robots: { index: fals
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab: rawTab } = await searchParams;
   const tab = adminTabs.some((item) => item.id === rawTab) ? rawTab as AdminTab : "overview";
-  if (!hasSupabaseAdminConfig) return <main id="main-content" className="admin-setup"><span className="page-kicker">Owner studio</span><h1>Connect Supabase to open the studio.</h1><p>Add the Supabase URL, anon key, service role key, and OWNER_EMAIL to the environment. Then apply the migrations in <code>supabase/migrations/</code>.</p></main>;
+  if (!hasSupabaseAdminConfig) return <main id="main-content" className="admin-setup"><h1>Connect Supabase to open the studio.</h1><p>Add the Supabase URL, anon key, service role key, and OWNER_EMAIL to the environment. Then apply the migrations in <code>supabase/migrations/</code>.</p></main>;
   const owner = await getOwner(); if (!owner) redirect("/admin/login");
   const client = createSupabaseAdminClient(); if (!client) throw new Error("Supabase admin configuration missing.");
   const [posts, blogs, projects, messages] = await Promise.all([
@@ -25,7 +25,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     client.from("blogs").select("links").limit(1),
   ]);
   const setupWarnings = [
-    ...(siteSettingsSchema.error ? ["Site settings could not be read. Confirm migrations 001–003 are applied and Supabase service access is working."] : []),
+    ...(siteSettingsSchema.error ? ["Site settings could not be read. Confirm migrations 001 to 003 are applied and Supabase service access is working."] : []),
     ...(projectStorySchema.error || blogLinksSchema.error ? ["Project and blog editor fields are missing. Apply the additive migration 005_project_story_fields.sql after your already-applied migrations."] : []),
   ];
   const siteContent = await getSiteContent();
