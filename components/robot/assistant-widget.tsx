@@ -9,19 +9,21 @@ import { Icon } from "@/components/ui/icon";
 import { MotionToggle } from "@/components/motion-toggle";
 import { Robot } from "./robot";
 import { attachRoaming } from "@/lib/robot/motion.mjs";
-import { quickAnswers as answers } from "@/content/assistant";
+
+type Message = { role: "user" | "bot"; text: string; href?: string };
+const suggestions = ["What is Shivam building?", "Tell me about him", "Where can I read his writing?", "Shivam kya build kar raha hai?"];
+const linkLabels: Record<string, string> = { "/work": "See the work", "/about": "Read his story", "/blog": "Read the writing", "/posts": "See the posts", "/contact": "Say hello" };
 
 export default function AssistantWidget({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
   const [open, setOpen] = useState(initiallyOpen);
-  const [answer, setAnswer] = useState<number | null>(null);
+  const [thread, setThread] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
-  const [liveAnswer, setLiveAnswer] = useState("");
   const [asking, setAsking] = useState(false);
   const [bubble, setBubble] = useState<string | null>(null);
   const history = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const trigger = useRef<HTMLButtonElement>(null);
   const openRef = useRef(open);
-  const answerRegion = useRef<HTMLDivElement>(null);
+  const threadEnd = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const bubbleId = useId();
   const pathname = usePathname();
@@ -73,33 +75,41 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
     if (trigger.current) return attachRoaming(trigger.current, { isOpen: () => openRef.current });
   }, []);
 
-  useEffect(() => {
-    if (answer !== null) answerRegion.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
-  }, [answer]);
+  useEffect(() => { threadEnd.current?.scrollIntoView({ block: "end", behavior: "instant" }); }, [thread, asking]);
 
   const greeting = pathname.includes("work") ? "Have you seen Thravia?" : pathname.includes("blog") ? "Grab something to read." : pathname.includes("contact") ? "Say hi, I’ll point you to the form." : "Psst. I can show you around.";
 
-  async function ask(event: React.FormEvent) {
-    event.preventDefault(); const clean = question.trim(); if (!clean || asking) return;
-    setAnswer(null); setLiveAnswer(""); setAsking(true);
+  const say = (text: string, href?: string) => setThread((current) => [...current, { role: "bot", text, href }]);
+
+  async function ask(event: React.FormEvent | null, preset?: string) {
+    event?.preventDefault(); const clean = (preset ?? question).trim(); if (!clean || asking) return;
+    setQuestion(""); setThread((current) => [...current, { role: "user", text: clean }]);
     const lower = clean.toLowerCase();
     const words = lower.split(/\s+/).filter(Boolean).length;
-    // Only short, explicit commands are handled locally. Everything else goes to the AI so questions are answered, not hijacked.
+    // Only short, explicit commands are handled here. Everything else goes to /api/chat.
     const project = words <= 3 ? lower.match(/\b(thravia|brg[ -]?cli|jeetlo)\b/) : null;
-    if (project) { const name = project[1].replace(/brg[ -]?cli/, "brg-cli"); setAsking(false); setOpen(false); router.push(`/work/${name}`); return; }
-    if (/^(please )?(switch|change|toggle)( the)? (theme|mode)\b|^(dark|light) mode\b/.test(lower)) { document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); setLiveAnswer("Done, I changed the theme."); setAsking(false); return; }
+    if (project) { const name = project[1].replace(/brg[ -]?cli/, "brg-cli"); setOpen(false); router.push(`/work/${name}`); return; }
+    if (/^(please )?(switch|change|toggle)( the)? (theme|mode)\b|^(dark|light) mode\b/.test(lower)) { document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); say("Done, I changed the theme."); return; }
     if (/^(read aloud|listen)\b/.test(lower)) {
       const button = [...document.querySelectorAll<HTMLButtonElement>(".article-toolbar button")].find((item) => item.textContent?.includes("Listen"));
-      button?.click(); setLiveAnswer(button ? "Reading the article aloud." : "Open an article and I can read it to you."); setAsking(false); return;
+      button?.click(); say(button ? "Reading the article aloud." : "Open an article and I can read it to you."); return;
     }
+    setAsking(true);
     try {
       const response = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: [...history.current.slice(-4), { role: "user", content: clean }] }) });
       if (!response.ok || !response.body) throw new Error();
+      const href = response.headers.get("X-Chat-Link") || undefined;
       const reader = response.body.getReader(); const decoder = new TextDecoder();
-      let reply = "";
-      while (true) { const { done, value } = await reader.read(); if (done) break; reply += decoder.decode(value, { stream: true }); setLiveAnswer(reply); }
+      let reply = ""; let started = false;
+      while (true) {
+        const { done, value } = await reader.read(); if (done) break;
+        reply += decoder.decode(value, { stream: true });
+        const text = reply; const link = href; const first = !started;
+        setThread((current) => first ? [...current, { role: "bot", text, href: link }] : [...current.slice(0, -1), { role: "bot", text, href: link }]);
+        started = true;
+      }
       history.current = [...history.current.slice(-4), { role: "user" as const, content: clean }, { role: "assistant" as const, content: reply.slice(0, 600) }];
-    } catch { setLiveAnswer("The live guide is resting right now. Try one of the quick questions below, or send Shivam a note on the Contact page."); }
+    } catch { say("I could not answer that just now. You can write to Shivam on the contact page.", "/contact"); }
     finally { setAsking(false); }
   }
 
@@ -113,21 +123,22 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
       <Robot pose="wave" follow />
       {bubble && !open && <span id={bubbleId} className="assistant-bubble" role="tooltip">{bubble}</span>}
     </button>
-    <Dialog open={open} onClose={() => setOpen(false)} title="Meet my little sidekick." className="assistant-dialog">
-      <div className="assistant-intro"><Robot pose={answer === null ? "wave" : "think"} /><div><p>Hi, curious human.</p><span>I know a little about Shivam.<br />What would you like to know?</span></div></div>
-      <div className="assistant-quick-actions" aria-label="Quick actions">{["Projects", "Latest post", "Read aloud", "Switch theme"].map((label) => <button key={label} type="button" onClick={() => { setQuestion(label); if (label === "Projects") router.push("/work"); else if (label === "Latest post") router.push("/blog"); else if (label === "Switch theme") document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); else [...document.querySelectorAll<HTMLButtonElement>(".article-toolbar button")].find((button) => button.textContent?.includes("Listen"))?.click(); }}>{label}</button>)}</div>
-      <form className="assistant-form" onSubmit={ask}><label htmlFor="assistant-question">Ask in English, Hindi, or Hinglish</label><div><input id="assistant-question" value={question} onChange={(event) => setQuestion(event.target.value.slice(0, 1000))} placeholder="Shivam kya build kar raha hai?" autoComplete="off" /><button type="submit" aria-label="Send question" disabled={asking || !question.trim()}><Icon name="send" size={17} /></button></div></form>
-      <div className="assistant-choices" aria-label="Quick questions">{answers.map((item, index) =>
-        <button type="button" key={item.question} data-dialog-autofocus={index === 0 ? true : undefined}
-          aria-pressed={answer === index} onClick={() => { setLiveAnswer(""); setAnswer(index); }}>
-          {item.question}<Icon name="arrow-up-right" size={16} />
-        </button>)}
+    <Dialog open={open} onClose={() => setOpen(false)} title="Ask about Shivam" className="assistant-dialog">
+      <div className="assistant-thread" role="log" aria-live="polite" aria-label="Conversation">
+        <div className="assistant-msg assistant-msg-bot"><Robot pose={asking ? "think" : "wave"} /><p>Hi! I know a little about Shivam and his work. Ask in English, Hindi or Hinglish.</p></div>
+        {thread.map((message, index) => message.role === "user"
+          ? <div key={index} className="assistant-msg assistant-msg-user"><p>{message.text}</p></div>
+          : <div key={index} className="assistant-msg assistant-msg-bot assistant-answer"><div><p>{message.text}</p>{message.href && linkLabels[message.href] && <Link className="assistant-answer-link" href={message.href} onClick={() => setOpen(false)}>{linkLabels[message.href]}<Icon name="arrow-up-right" size={16} /></Link>}</div></div>)}
+        {asking && thread.at(-1)?.role === "user" && <div className="assistant-msg assistant-msg-bot"><p className="assistant-typing" aria-label="Thinking"><span /><span /><span /></p></div>}
+        <div ref={threadEnd} />
       </div>
-      <div ref={answerRegion} className="assistant-answer-region" aria-live="polite" aria-atomic="true">
-        {(liveAnswer || asking) && <div className="assistant-answer"><p>{liveAnswer || "Thinking…"}</p>{!asking && <Link className="assistant-answer-link" href="/contact" onClick={() => setOpen(false)}>Contact Shivam<Icon name="arrow-up-right" size={16} /></Link>}</div>}
-        {!liveAnswer && answer !== null && <div className="assistant-answer"><p>{answers[answer].answer}</p><Link className="assistant-answer-link" href={answers[answer].href} onClick={() => setOpen(false)}>{answers[answer].link}<Icon name="arrow-up-right" size={16} /></Link></div>}
-      </div>
-      <div className="assistant-bottom"><span><Icon name="lock" size={13} />Questions are used only to write this reply and are not stored.</span><MotionToggle compact /></div>
+      {thread.length === 0 && <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((item, index) => <button type="button" key={item} data-dialog-autofocus={index === 0 ? true : undefined} onClick={() => ask(null, item)}>{item}</button>)}</div>}
+      <form className="assistant-form" onSubmit={(event) => ask(event)}>
+        <label htmlFor="assistant-question" className="visually-hidden">Your question</label>
+        <input id="assistant-question" value={question} onChange={(event) => setQuestion(event.target.value.slice(0, 1000))} placeholder="Ask a question" autoComplete="off" enterKeyHint="send" />
+        <button type="submit" aria-label="Send question" disabled={asking || !question.trim()}><Icon name="send" size={18} /></button>
+      </form>
+      <div className="assistant-bottom"><span><Icon name="lock" size={13} />Questions are not stored.</span><MotionToggle compact /></div>
     </Dialog>
   </>;
 }

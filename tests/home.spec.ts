@@ -49,7 +49,7 @@ test("the companion answers, traps focus, and closes with Escape", async ({ page
   await page.goto("/");
   const opener = page.locator(".assistant-launcher");
   await opener.click();
-  const dialog = page.getByRole("dialog", { name: "Meet my little sidekick." });
+  const dialog = page.getByRole("dialog", { name: "Ask about Shivam" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "What is Shivam building?" }).click();
   await expect(dialog.locator(".assistant-answer")).toContainText("Thravia");

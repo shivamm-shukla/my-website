@@ -42,7 +42,10 @@ test("RSS, OG image, chat fallback, and cron protection respond correctly", asyn
   expect(og.ok()).toBe(true);
   expect(og.headers()["content-type"]).toContain("image/png");
   const chat = await request.post("/api/chat", { data: { messages: [{ role: "user", content: "Shivam kaun hai?" }] } });
-  expect(chat.status()).toBe(503);
+  expect(chat.status()).toBe(200);
+  expect(await chat.text()).toContain("Shivam");
+  const hindi = await request.post("/api/chat", { data: { messages: [{ role: "user", content: "थ्राविया क्या है?" }] } });
+  expect(await hindi.text()).toContain("Thravia");
   const cron = await request.get("/api/keep-alive");
   expect(cron.status()).toBe(401);
 });
