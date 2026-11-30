@@ -1,4 +1,4 @@
-/* Article embeds, figures and reading mode. Loaded last so it can override earlier layers. */
+/* Newer additions: article embeds, reading mode, posts wall, project media. Loaded last so it overrides earlier layers. */
 .prose .embed { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 20px; background: var(--soft); }
 .prose .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .prose figure { margin-inline: 0; }
@@ -24,3 +24,17 @@ html[data-reading="mist"] { --bg: #e8edea; --surface: #f2f6f3; --soft: #dce5e0; 
 html[data-reading="night"] { --bg: #16130f; --surface: #1f1b16; --soft: #221e19; --fg: #d8cfc0; --muted: #a39a8a; --muted-on-soft: #a39a8a; --line: #2e2820; --accent: #e0a458; --accent-fg: #1a1208; --glass: #16130fe6; color-scheme: dark; }
 html[data-reading] .assistant-launcher, html[data-reading] .assistant-root, html[data-reading] [data-robot] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { html[data-reading] { transition: none; } }
+
+/* Posts wall */
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.filter-chips button { min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font: inherit; font-size: 14px; cursor: pointer; }
+.filter-chips button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: transparent; }
+.posts-wall-item { break-inside: avoid; margin: 0 0 22px; }
+.posts-wall-item[hidden] { display: none; }
+.posts-wall .social-post { display: flex; flex-direction: column; gap: 20px; margin: 0; }
+.posts-wall .social-post > p { margin-top: 0; }
+.social-post-meta { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.social-post-open { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--fg); font-size: 14px; font-weight: 500; text-decoration: none; }
+.social-post-open:hover { border-color: var(--accent); color: var(--accent); }
+.social-embed { overflow: hidden; max-width: 100%; border-radius: 16px; }
+.social-embed iframe { display: block; width: 100%; max-width: 100%; border: 0; }

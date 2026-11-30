@@ -59,7 +59,7 @@ export function PostsSection({ content }: { content: SiteContent }) {
   if (!content.posts.length) return null;
   return <section className="posts-section section-space" id="posts"><div className="site-container">
     <SectionHeader {...content.home.posts} href="/posts" linkText="All posts" />
-    <div className="posts-grid">{content.posts.map((post) => <article className="post-card" key={post.id}><div className="post-author"><span className="post-avatar">s<span>.</span></span><span><strong>{content.profile.name}</strong><small>{post.platform === "linkedin" ? "On LinkedIn" : "On X"}</small></span><BrandIcon platform={post.platform} size={19} /></div><p className="post-caption">{post.caption}</p><div className="post-bottom"><span>{post.topic}</span>{post.isDemo && <span className="sample-label">Sample post</span>}</div></article>)}</div>
+    <div className="posts-grid">{content.posts.slice(0, 3).map((post) => <article className="post-card" key={post.id}><div className="post-author"><BrandIcon platform={post.platform} size={20} /><strong>{post.platform === "linkedin" ? "LinkedIn" : "X"}</strong></div><p className="post-caption">{post.caption || "A post from Shivam."}</p><div className="post-bottom">{post.url ? <a className="social-post-open" href={post.url} target="_blank" rel="noopener noreferrer">Open on {post.platform === "linkedin" ? "LinkedIn" : "X"}<Icon name="arrow-up-right" size={16} /></a> : <span />}{post.isDemo && <span className="sample-label">Sample post</span>}</div></article>)}</div>
     {content.posts.some((post) => post.isDemo) && <p className="sample-explanation">A preview of the feed. These sample posts will be replaced with my own.</p>}
   </div></section>;
 }
