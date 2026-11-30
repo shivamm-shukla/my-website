@@ -4,7 +4,7 @@ Shivam Shukla is a third-year B.Tech Computer Science student at Sitare Universi
 
 ## Journey
 
-- Jawahar Navodaya Vidyalaya alumnus.
+- Jawahar Navodaya Vidyalaya alumnus. Took part in Vidyarthi Vigyan Manthan (VVM) and reached the state level.
 - At Sitare University: member of the AI Club and Rhetoric Club.
 - Now building Thravia, useful tools, and products for clients.
 

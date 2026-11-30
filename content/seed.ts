@@ -70,7 +70,7 @@ export const siteContent: SiteContent = {
     },
   ],
   timeline: [
-    { title: "Navodaya", subtitle: "Where it started", description: "Jawahar Navodaya Vidyalaya. Where I grew up and learned to show up for people.", icon: "book" },
+    { title: "Navodaya", subtitle: "Where it started", description: "Jawahar Navodaya Vidyalaya, where I grew up. Took part in Vidyarthi Vigyan Manthan (VVM) and reached the state level.", icon: "book" },
     { title: "Sitare University", subtitle: "Learning by building", description: "B.Tech in Computer Science. Member of the AI Club and the Rhetoric Club.", icon: "graduation" },
     { title: "Building what’s next", subtitle: "Right now", description: "Working on Thravia, building useful tools, and shipping for real people.", icon: "code" },
   ],

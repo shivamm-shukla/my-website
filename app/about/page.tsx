@@ -18,7 +18,7 @@ export default async function AboutPage() {
       step: "01",
       stage: "Where it started",
       title: "Navodaya",
-      description: "Jawahar Navodaya Vidyalaya alumnus. That is where I grew up and learned to show up for people.",
+      description: "Jawahar Navodaya Vidyalaya alumnus, where I grew up. I took part in Vidyarthi Vigyan Manthan (VVM) and reached the state level.",
       icon: "book" as const,
     },
     {
