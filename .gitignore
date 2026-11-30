@@ -17,6 +17,6 @@ docs/*
 !docs/lighthouse/
 !docs/lighthouse/**
 !docs/screenshots/
-!docs/screenshots/**
 AGENTS.md
 
+.vercel
