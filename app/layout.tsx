@@ -13,6 +13,7 @@ import "./interactions.css";
 import "./core-pages.css";
 import "./content-pages.css";
 import "./admin.css";
+import "./reading.css";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#fbfbfd" }, { media: "(prefers-color-scheme: dark)", color: "#000000" }] };
 const blockIndexing = isPreview;

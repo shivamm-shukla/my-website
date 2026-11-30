@@ -78,9 +78,11 @@ export function ArticleProgress() {
   return <div className="reading-progress" aria-hidden="true"/>;
 }
 
-export function ArticleToolbar({ slug, title, content, author }: { slug: string; title: string; content: string; author: string }) {
-  const [saved, setSaved] = useState(false);
-  const [appreciated, setAppreciated] = useState(false);
+type ReadingTheme = "off" | "paper" | "mist" | "night";
+const readingThemes: { id: Exclude<ReadingTheme, "off">; label: string }[] = [{ id: "paper", label: "Paper" }, { id: "mist", label: "Mist" }, { id: "night", label: "Night" }];
+
+export function ArticleToolbar({ content }: { slug?: string; title?: string; content: string; author?: string }) {
+  const [reading, setReading] = useState<ReadingTheme>("off");
   const [fontSize, setFontSize] = useState(19);
   const [serif, setSerif] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
@@ -90,36 +92,32 @@ export function ArticleToolbar({ slug, title, content, author }: { slug: string;
   useEffect(() => {
     setCanSpeak("speechSynthesis" in window && "SpeechSynthesisUtterance" in window);
     try {
-      const ids: unknown = JSON.parse(localStorage.getItem(savedKey) || "[]");
-      setSaved(Array.isArray(ids) && ids.includes(slug));
-      setAppreciated(localStorage.getItem(`shivam-appreciated-${slug}`) === "yes");
       const size = Number(localStorage.getItem("shivam-reading-size"));
       if (size >= 15 && size <= 26) setFontSize(size);
       setSerif(localStorage.getItem("shivam-reading-serif") === "yes");
+      const saved = localStorage.getItem("shivam-reading-theme");
+      if (saved === "paper" || saved === "mist" || saved === "night") setReading(saved);
     } catch { /* Default reading settings work if storage is unavailable. */ }
-  }, [slug]);
+  }, []);
   useEffect(() => () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
   useEffect(() => {
     const page = document.querySelector<HTMLElement>(".article-page");
     page?.style.setProperty("--article-font-size", `${fontSize}px`);
     page?.classList.toggle("article-serif", serif);
   }, [fontSize, serif]);
-  const setSavedValue = () => {
-    const ids = (() => { try { const value: unknown = JSON.parse(localStorage.getItem(savedKey) || "[]"); return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []; } catch { return []; } })();
-    const next = saved ? ids.filter((item) => item !== slug) : Array.from(new Set([...ids, slug]));
-    try { localStorage.setItem(savedKey, JSON.stringify(next)); } catch { /* Saving remains available for this view. */ }
-    setSaved(!saved);
-    window.dispatchEvent(new Event("blog:saved"));
-  };
-  const toggleAppreciated = () => {
-    const next = !appreciated;
-    setAppreciated(next);
-    try { localStorage.setItem(`shivam-appreciated-${slug}`, next ? "yes" : "no"); } catch { /* Keep the state for this visit. */ }
+  useEffect(() => {
+    const root = document.documentElement;
+    if (reading === "off") root.removeAttribute("data-reading"); else root.dataset.reading = reading;
+    return () => { root.removeAttribute("data-reading"); };
+  }, [reading]);
+  const chooseReading = (next: ReadingTheme) => {
+    setReading(next);
+    try { localStorage.setItem("shivam-reading-theme", next); } catch { /* Use the mode for this visit. */ }
   };
   const toggleSpeak = () => {
     if (!canSpeak) return;
     if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; }
-    const plain = content.replace(/```[\s\S]*?```/g, " code block ").replace(/[#>*_`\[\]()]/g, " ").replace(/\s+/g, " ").trim();
+    const plain = content.replace(/```[\s\S]*?```/g, " code block ").replace(/https?:\/\/\S+/g, " ").replace(/[#>*_`\[\]()!]/g, " ").replace(/\s+/g, " ").trim();
     const utterance = new SpeechSynthesisUtterance(plain);
     utterance.lang = "en-IN";
     utterance.onend = () => setSpeaking(false);
@@ -138,15 +136,14 @@ export function ArticleToolbar({ slug, title, content, author }: { slug: string;
     setSerif(next);
     try { localStorage.setItem("shivam-reading-serif", next ? "yes" : "no"); } catch { /* Use the preference for this visit. */ }
   };
-  return <div className="article-toolbar" aria-label="Article controls">
-    <button type="button" className="article-tool-share" onClick={() => window.dispatchEvent(new CustomEvent("share:open", { detail: { kind: "blog", title, description: document.querySelector(".article-header-copy > p")?.textContent || "", category: document.querySelector(".article-header-copy .blog-card-meta > span")?.textContent || "Journal", meta: `${author} · Article`, cta: "Read the article", path: `/blog/${slug}`, url: window.location.href } }))}><Icon name="share" size={17}/>Share to story</button>
-    <button type="button" aria-pressed={appreciated} onClick={toggleAppreciated}><Icon name="heart" size={17}/> {appreciated ? "Appreciated" : "Appreciate"}</button>
-    <button type="button" aria-pressed={saved} onClick={setSavedValue}><Icon name="bookmark" size={17}/> {saved ? "Saved" : "Save"}</button>
-    {canSpeak && <button type="button" aria-pressed={speaking} onClick={toggleSpeak}><Icon name="volume" size={17}/>{speaking ? "Stop" : "Listen"}</button>}
-    <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { setCopied(false); } }}><Icon name={copied ? "check" : "link"} size={17}/>{copied ? "Copied" : "Copy link"}</button>
+  return <div className="article-toolbar" role="toolbar" aria-label="Reading controls">
+    <button type="button" className="reading-mode-toggle" aria-pressed={reading !== "off"} onClick={() => chooseReading(reading === "off" ? "paper" : "off")}><Icon name="book" size={17}/> Reading mode</button>
+    {reading !== "off" && <div className="reading-presets" role="group" aria-label="Reading colours">{readingThemes.map((item) => <button key={item.id} type="button" data-preset={item.id} aria-pressed={reading === item.id} onClick={() => chooseReading(item.id)}><span aria-hidden="true"/>{item.label}</button>)}</div>}
     <span className="article-tool-separator" aria-hidden="true"/>
     <button type="button" aria-label="Decrease text size" onClick={() => changeFont(-1)}>A−</button><button type="button" aria-label="Increase text size" onClick={() => changeFont(1)}>A+</button>
     <button type="button" aria-pressed={serif} onClick={toggleSerif}>Serif</button>
+    {canSpeak && <button type="button" aria-pressed={speaking} onClick={toggleSpeak}><Icon name="volume" size={17}/>{speaking ? "Stop" : "Listen"}</button>}
+    <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { setCopied(false); } }}><Icon name={copied ? "check" : "link"} size={17}/>{copied ? "Copied" : "Copy link"}</button>
   </div>;
 }
 

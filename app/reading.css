@@ -1,0 +1,26 @@
+/* Article embeds, figures and reading mode. Loaded last so it can override earlier layers. */
+.prose .embed { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 20px; background: var(--soft); }
+.prose .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.prose figure { margin-inline: 0; }
+.prose figure img { width: 100%; }
+.prose figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
+.prose .embed-link a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); text-decoration: none; }
+.prose pre { max-width: 100%; }
+.hljs-title, .hljs-function, .hljs-name { color: var(--terminal-accent); }
+.hljs-variable, .hljs-property, .hljs-params { color: var(--terminal-ink); }
+
+.reading-mode-toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.reading-presets { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.reading-presets button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.reading-presets button > span { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); }
+.reading-presets [data-preset="paper"] > span { background: #f4ecd8; }
+.reading-presets [data-preset="mist"] > span { background: #e8edea; }
+.reading-presets [data-preset="night"] > span { background: #16130f; }
+.reading-presets button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+html[data-reading] { transition: background-color .25s ease, color .25s ease; }
+html[data-reading="paper"] { --bg: #f4ecd8; --surface: #faf4e4; --soft: #ebe1c9; --fg: #3b3226; --muted: #6b5e4b; --muted-on-soft: #5f533f; --line: #dccfb3; --accent: #8a4b14; --accent-fg: #fff; --glass: #f4ecd8e6; color-scheme: light; }
+html[data-reading="mist"] { --bg: #e8edea; --surface: #f2f6f3; --soft: #dce5e0; --fg: #25302b; --muted: #55625b; --muted-on-soft: #4c5852; --line: #cbd5cf; --accent: #1f6b52; --accent-fg: #fff; --glass: #e8edeae6; color-scheme: light; }
+html[data-reading="night"] { --bg: #16130f; --surface: #1f1b16; --soft: #221e19; --fg: #d8cfc0; --muted: #a39a8a; --muted-on-soft: #a39a8a; --line: #2e2820; --accent: #e0a458; --accent-fg: #1a1208; --glass: #16130fe6; color-scheme: dark; }
+html[data-reading] .assistant-launcher, html[data-reading] .assistant-root, html[data-reading] [data-robot] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { html[data-reading] { transition: none; } }
