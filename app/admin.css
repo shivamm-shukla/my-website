@@ -132,7 +132,7 @@ body:has(.admin-page, .admin-login-page, .admin-setup) .assistant-launcher { dis
   .admin-section { scroll-margin-top: 142px; }
 }
 @media (max-width: 650px) {
-  .admin-topbar > div:last-child > span { display: none; }
+  
   .admin-topbar { min-height: 58px; padding-inline: 14px; }
   .admin-welcome { padding: 30px 24px; }
   .admin-stats { grid-template-columns: repeat(2, 1fr); }
