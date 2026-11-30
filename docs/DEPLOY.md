@@ -3,11 +3,15 @@
 ## 1. Create Supabase
 
 1. Create a Supabase project and open **SQL Editor**.
-2. For a new database, run the SQL files in `supabase/migrations/` in numeric order (`001` to `005`; the two `project_story_fields` files are both safe to run). Existing databases that already ran them need nothing new: project video, tutorial, banner and screenshots are stored in the existing `projects.links` column.
+2. Run the SQL files in `supabase/migrations/` in numeric order:
+   - `001` to `005`: tables, policies, the `site-media` bucket and project/blog fields (the two `project_story_fields` files are both safe to run). `002` (comments and subscribers) is no longer used by the site and can be skipped.
+   - `006_keep_alive.sql`: replace `<PROJECT_REF>` and `<ANON_KEY>` first. It schedules a daily request from the database to its own API so the free project never pauses.
+   - `007_api_grants.sql`: **required.** Newer Supabase projects do not grant table access to the API roles, so without it public pages cannot read content and `/admin` cannot save (errors show as `42501 permission denied`).
+   Project video, tutorial, banner and screenshots are stored in the existing `projects.links` column, so no extra migration is needed for them.
 3. In **Authentication → Users**, create the owner user with the same email that will be placed in `OWNER_EMAIL`.
 4. Copy the Project URL, anon key, and service-role key from **Project Settings → API**. Keep the service-role key server-only.
 
-Supabase free projects may pause after inactivity. The daily Vercel cron calls a real database query to keep the project active. Export blog Markdown periodically from the studio or Supabase as an independent backup.
+Supabase free projects pause after about a week of inactivity. Two independent keep-alives prevent that: the database's own daily `pg_cron` job (migration 006) and the daily Vercel cron that calls `/api/keep-alive`. Check the first with `select * from cron.job_run_details order by start_time desc limit 5;` in the SQL Editor. Export blog Markdown periodically from the studio or Supabase as an independent backup.
 
 ## 2. Create the Vercel project
 
@@ -16,7 +20,8 @@ Supabase free projects may pause after inactivity. The daily Vercel cron calls a
 3. Content comes from Supabase in every environment once the Supabase variables are set. `NEXT_PUBLIC_SITE_MODE` and `VERCEL_ENV` only control indexing: Vercel Preview deployments stay `noindex` with an empty sitemap; Vercel Production is indexable. For a non-Vercel host set `NEXT_PUBLIC_SITE_MODE=live`.
 4. Generate a long random `CRON_SECRET`. Vercel Cron sends it as a bearer token automatically.
 5. Choose `CHAT_PROVIDER` (`openai`, `anthropic`, or `gemini`), set a supported `CHAT_MODEL`, and add its server-only `CHAT_API_KEY`.
-6. Deploy, open `/admin`, sign in with the owner account, and verify that a post, draft blog, and project edit can be saved.
+6. Optional: add `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (and `NEXT_PUBLIC_BING_SITE_VERIFICATION`) with the verification codes from Google Search Console and Bing Webmaster Tools.
+7. Deploy, open `/admin`, sign in with the owner account, and verify that a post, draft blog, and project edit can be saved.
 
 ## 3. Verify the keep-alive
 
@@ -59,4 +64,4 @@ Vercel provisions HTTPS after DNS verification. The dashboard or `vercel domains
 - Add a project with a YouTube demo link and confirm it plays muted when scrolled into view and the sound button works.
 - Open an article and try Reading mode (Paper, Mist, Night).
 - On the production domain, confirm `/sitemap.xml` contains the public pages plus every published project and article, each with an absolute `https://shivamshukla.site` URL and `<lastmod>`. Confirm `/robots.txt` includes `Sitemap: https://shivamshukla.site/sitemap.xml`, allows `/`, and disallows `/admin`; confirm the homepage has no `noindex` directive and `/admin` does.
-- Add the domain to Google Search Console and Bing Webmaster Tools, then submit `https://shivamshukla.site/sitemap.xml`.
+- Add the domain to Google Search Console and Bing Webmaster Tools, then submit `https://shivamshukla.site/sitemap.xml`. After publishing each new article, use URL Inspection → Request indexing for its URL.

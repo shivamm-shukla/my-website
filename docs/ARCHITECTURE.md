@@ -31,3 +31,7 @@ Tokens live in `app/tokens.css`; the page background is the flat `--bg`. `lib/th
 
 - Migrations `004` and `005` share a name (`..._project_story_fields.sql`); both are idempotent. Comments and subscribers tables still exist but have no UI.
 - No ESLint config. Some old CSS rules (project art, v4 layers) remain and could be pruned.
+
+## SEO
+
+`lib/seo.ts` (`pageMetadata`) builds each page's title, description, canonical, Open Graph and Twitter tags so they always agree; do not rely on inheriting the root layout's values. Articles add Article and BreadcrumbList JSON-LD, projects add CreativeWork and BreadcrumbList, the root layout adds WebSite and Person (with `sameAs` from the social links). `sitemap.ts` lists pages, projects and published articles with real last-modified dates; `robots.ts` blocks `/admin`, `/auth`, `/api/chat`, `/api/keep-alive` and keeps `/api/og` crawlable. Non-production deployments are `noindex`.

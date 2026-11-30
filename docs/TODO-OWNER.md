@@ -18,5 +18,6 @@ Things only the owner can provide or do. Everything else is built.
 - [ ] Choose the chat provider and add its server-only key. Canned answers work without it.
 - [ ] Point the domain with the DNS records in `docs/DEPLOY.md`.
 - [ ] Check the daily keep-alive run and export blog Markdown occasionally as a backup.
-- [ ] Submit `https://shivamshukla.site/sitemap.xml` to Google Search Console and Bing.
+- [ ] Add the site to Google Search Console and Bing Webmaster Tools, paste the verification codes into the `NEXT_PUBLIC_*_SITE_VERIFICATION` variables, submit `https://shivamshukla.site/sitemap.xml`, and request indexing for each new article.
+- [ ] Revoke the Supabase access token that was shared in chat (Supabase → Account → Access Tokens).
 - [ ] Optional: choose an email provider if you want contact-form notifications (the studio Inbox works without it).
