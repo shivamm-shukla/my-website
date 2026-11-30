@@ -128,3 +128,13 @@ body { background:
 .prose img { box-shadow: 0 24px 48px -32px rgb(20 21 26 / 40%); }
 .article-cover { border-radius: 28px; overflow: hidden; box-shadow: 0 30px 60px -38px rgb(20 21 26 / 45%); }
 .blog-card-meta { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 650; }
+
+/* Headlines: the original tracking was tuned for a grotesque; a serif needs room to breathe. */
+main h1, main h2 { letter-spacing: -0.03em !important; font-weight: 420 !important; }
+.hero-copy h1, .hero h1 { line-height: 1.04; }
+
+/* Link arrows as small circular chips, the same everywhere */
+.section-link, .text-link, .back-link, .focus-link { display: inline-flex; align-items: center; gap: 10px; }
+.section-link svg, .text-link svg, .back-link svg, .focus-link svg { width: 14px; height: 14px; padding: 7px; box-sizing: content-box; border-radius: 50%; background: color-mix(in srgb, var(--fg) 8%, transparent); transition: transform .25s var(--ease-out), background .2s ease, color .2s ease; }
+.section-link:hover svg, .text-link:hover svg, .focus-link:hover svg { background: var(--fg); color: var(--bg); transform: translate(2px, -2px); }
+.back-link:hover svg { background: var(--fg); color: var(--bg); transform: translateX(-2px); }
