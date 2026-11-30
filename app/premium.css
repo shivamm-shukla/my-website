@@ -194,3 +194,45 @@ main h1, main h2 { letter-spacing: -0.035em !important; font-weight: 700 !import
   .journey-item .journey-icon { width: 48px; height: 48px; border-radius: 16px; }
 }
 .journey-grid { align-items: start; }
+
+/* ==========================================================================
+   Owner studio: works from a phone. Tabs live in a bottom bar, forms are thumb-sized.
+   ========================================================================== */
+.admin-sidebar a { justify-content: flex-start; gap: 12px; }
+.admin-sidebar a b { font-weight: 600; }
+.admin-sidebar a span { margin-left: auto; }
+.admin-tab-icon { flex: none; }
+.admin-view-site { margin-top: auto; opacity: .75; }
+.admin-view-site b { font-weight: 550; }
+.admin-topbar-site { display: none; }
+
+@media (max-width: 900px) {
+  .admin-page { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .admin-shell .admin-sidebar { position: fixed !important; inset: auto 0 0 0 !important; top: auto !important; z-index: 60; margin: 0 !important; width: 100%; min-height: 0 !important; height: auto; display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important; overflow: visible; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 22px 22px 0 0 !important; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px); box-shadow: 0 -14px 34px -22px rgb(20 21 26 / 45%); }
+  .admin-shell .admin-sidebar a { position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 6px 2px !important; border-radius: 14px; font-size: 11px; text-align: center; scroll-snap-align: none; }
+  .admin-shell .admin-sidebar a b { font-size: 11px; font-weight: 600; letter-spacing: 0; }
+  .admin-shell .admin-sidebar a span { position: absolute; top: 4px; right: calc(50% - 22px); min-width: 18px; padding: 1px 5px; margin: 0; border: 0; background: var(--accent); color: var(--accent-fg); font-size: 10px; font-weight: 700; }
+  .admin-shell .admin-sidebar a[aria-current="page"] { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+  .admin-shell .admin-sidebar a[aria-current="page"] span { background: var(--accent); color: var(--accent-fg); }
+  .admin-view-site { display: none !important; }
+  .admin-topbar-site { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .admin-content { padding-bottom: 24px; }
+
+  /* Forms: no iOS zoom, big targets, one column */
+  .admin-form, .site-copy-form { grid-template-columns: 1fr !important; padding: 18px 16px; gap: 16px; }
+  .admin-form label, .site-copy-form label { font-size: 14px; font-weight: 600; }
+  .admin-form input:not([type="checkbox"]):not([type="file"]), .admin-form select, .admin-form textarea, .site-copy-form input:not([type="checkbox"]):not([type="file"]), .site-copy-form select, .site-copy-form textarea { min-height: 48px; font-size: 16px; border-radius: 12px; }
+  .admin-form input[type="file"], .site-copy-form input[type="file"] { min-height: 52px; padding: 12px; border: 1.5px dashed var(--line); border-radius: 14px; background: var(--soft); font-size: 14px; }
+  .admin-form .check, .site-copy-form .check { min-height: 48px; }
+  .admin-editor > summary { min-height: 58px; padding: 14px 16px; font-size: 16px; }
+  .markdown-editor-toolbar { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-bottom: 6px; }
+  .markdown-editor-toolbar button { flex: none; min-height: 44px; }
+  .markdown-editor textarea { min-height: 52vh; font-size: 16px; }
+  .markdown-editor-panes { grid-template-columns: 1fr !important; }
+
+  /* Save stays in reach, above the tab bar */
+  .admin-form > .button, .site-copy-form > .button { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5; width: 100%; min-height: 54px; box-shadow: 0 16px 30px -12px rgb(75 63 224 / 60%); }
+  .admin-action-feedback { position: sticky; bottom: calc(136px + env(safe-area-inset-bottom)); }
+  .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-welcome h1 { font-size: clamp(30px, 9vw, 40px); }
+}

@@ -24,13 +24,15 @@ function Section({ title, intro, children }: { title: string; intro: string; chi
   return <section className="admin-section"><div className="admin-section-title"><div><h2>{title}</h2></div><p>{intro}</p></div>{children}</section>;
 }
 
+const TAB_ICONS = { overview: "folder", blog: "book", posts: "share", projects: "code", inbox: "message", settings: "command" } as const;
+
 export function AdminStudio({ posts, blogs, projects, messages, email, content, setupWarnings = [], tab = "overview" }: { posts: Row[]; blogs: Row[]; projects: Row[]; messages: Row[]; email: string; content: SiteContent; setupWarnings?: string[]; tab?: AdminTab }) {
   return <main id="main-content" className="admin-page">
-    <header className="admin-topbar"><div><span className="brand-mark">ss<span>.</span></span><span>Owner studio</span></div><div><span className="admin-email">{email}</span><form action={logoutOwner}><button type="submit">Sign out</button></form></div></header>
+    <header className="admin-topbar"><div><span className="brand-mark">ss<span>.</span></span><span>Owner studio</span></div><div><a className="admin-topbar-site" href="/" target="_blank" rel="noopener noreferrer">View site</a><span className="admin-email">{email}</span><form action={logoutOwner}><button type="submit">Sign out</button></form></div></header>
     <div className="admin-shell">
       <nav className="admin-sidebar" aria-label="Studio sections">
-        {adminTabs.map((item) => <a key={item.id} href={`/admin?tab=${item.id}`} aria-current={tab === item.id ? "page" : undefined}>{item.label}{item.id === "inbox" && messages.length > 0 && <span>{messages.length}</span>}</a>)}
-        <a href="/" target="_blank" rel="noopener noreferrer">View website<Icon name="arrow-up-right" size={14} /></a>
+        {adminTabs.map((item) => <a key={item.id} href={`/admin?tab=${item.id}`} aria-current={tab === item.id ? "page" : undefined}><Icon name={TAB_ICONS[item.id as keyof typeof TAB_ICONS] ?? "file"} size={20} className="admin-tab-icon" /><b>{item.label}</b>{item.id === "inbox" && messages.length > 0 && <span>{messages.length}</span>}</a>)}
+        <a className="admin-view-site" href="/" target="_blank" rel="noopener noreferrer"><b>View website</b></a>
       </nav>
       <div className="admin-content">
         {setupWarnings.length > 0 && <aside className="admin-schema-warning" role="alert"><strong>Setup needed</strong><ul>{setupWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></aside>}
