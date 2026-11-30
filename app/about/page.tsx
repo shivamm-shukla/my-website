@@ -42,11 +42,15 @@ export default async function AboutPage() {
       title: "Reliance Foundation Scholar",
       description: "Recipient of the Reliance Foundation undergraduate scholarship supporting students in technology.",
       icon: "sparkles" as const,
+      href: "https://www.scholarships.reliancefoundation.org/",
+      linkLabel: "Reliance Foundation Scholarships",
     },
     {
       title: "Sitare Foundation Scholar",
       description: "Four-year full scholarship recipient for Computer Science excellence at Sitare University.",
       icon: "graduation" as const,
+      href: "https://sitare.org/",
+      linkLabel: "Sitare Foundation",
     },
   ];
 
@@ -91,8 +95,8 @@ export default async function AboutPage() {
               <p className="about-card-role">Product Builder &amp; CS Student</p>
               <div className="about-card-meta">
                 <span><Icon name="globe" size={14} /> Lucknow, India</span>
-                <span><Icon name="graduation" size={14} /> Sitare University &apos;28</span>
-                <span><Icon name="sparkles" size={14} /> Reliance Scholar</span>
+                <span><Icon name="graduation" size={14} /> <a href="https://sitare.org/" target="_blank" rel="noopener noreferrer">Sitare University &apos;28</a></span>
+                <span><Icon name="sparkles" size={14} /> <a href="https://www.scholarships.reliancefoundation.org/" target="_blank" rel="noopener noreferrer">Reliance Scholar</a></span>
               </div>
             </div>
           </div>
@@ -168,8 +172,9 @@ export default async function AboutPage() {
               <div className="recognition-icon">
                 <Icon name={item.icon} size={22} />
               </div>
-              <h3>{item.title}</h3>
+              <h3><a href={item.href} target="_blank" rel="noopener noreferrer">{item.title}</a></h3>
               <p>{item.description}</p>
+              <a className="recognition-link" href={item.href} target="_blank" rel="noopener noreferrer">{item.linkLabel}</a>
             </article>
           ))}
         </div>

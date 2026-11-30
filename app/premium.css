@@ -145,3 +145,9 @@ main h1, main h2 { letter-spacing: -0.035em !important; font-weight: 700 !import
 
 /* Gradient headline text: give descenders (g, p, y) room so they are never clipped. */
 .hero-section h1 .hero-emphasis { display: inline-block; padding-bottom: .16em; margin-bottom: -.12em; line-height: 1.12; }
+
+/* Official links on scholarship and school mentions */
+.scholarship-note a, .recognition-card h3 a, .about-card-meta a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; transition: text-decoration-color .2s ease, color .2s ease; }
+.scholarship-note a:hover, .recognition-card h3 a:hover, .about-card-meta a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.recognition-link { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
+.recognition-link:hover { text-decoration-color: var(--accent); }
