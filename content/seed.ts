@@ -8,7 +8,6 @@ export const siteContent: SiteContent = {
     shortName: "Shivam",
     initials: "ss",
     description: "Computer science student. Builder of products for real people.",
-    availability: "Open for freelance projects",
     university: "Sitare University",
     graduation: "May 2028",
   },
@@ -21,7 +20,7 @@ export const siteContent: SiteContent = {
   footerNavigation: [
     { label: "Home", href: "/" }, { label: "About", href: "/about" },
     { label: "Work", href: "/work" }, { label: "Posts", href: "/posts" },
-    { label: "Blog", href: "/blog" }, { label: "Collaborate", href: "/hire-me" },
+    { label: "Blog", href: "/blog" },
     { label: "Resume", href: "/resume" }, { label: "Contact", href: "/contact" },
   ],
   socials: [
@@ -71,9 +70,9 @@ export const siteContent: SiteContent = {
     },
   ],
   timeline: [
-    { title: "Navodaya", subtitle: "Where it started", description: "Jawahar Navodaya Vidyalaya. Class captain, then school captain. Learning to show up for people.", icon: "book" },
-    { title: "Sitare University", subtitle: "Learning by building", description: "B.Tech in Computer Science. AI Club, Rhetoric Club, and Class Representative in second year.", icon: "graduation" },
-    { title: "Building what’s next", subtitle: "Right now", description: "Working on Thravia, building useful tools, and taking on freelance projects.", icon: "code" },
+    { title: "Navodaya", subtitle: "Where it started", description: "Jawahar Navodaya Vidyalaya. Where I grew up and learned to show up for people.", icon: "book" },
+    { title: "Sitare University", subtitle: "Learning by building", description: "B.Tech in Computer Science. Member of the AI Club and the Rhetoric Club.", icon: "graduation" },
+    { title: "Building what’s next", subtitle: "Right now", description: "Working on Thravia, building useful tools, and shipping for real people.", icon: "code" },
   ],
   posts: [
     { id: "sample-people", platform: "linkedin", caption: "Before the stack. Before the screens. One question: whose day are we making a little easier?", topic: "A thought on building", isDemo: true },
@@ -101,10 +100,10 @@ export const siteContent: SiteContent = {
     hire: { title: "Something on your mind?\nLet’s build it.", description: "Websites, apps, and thoughtful AI features. Tell me what you have in mind.", action: "Start a conversation" },
   },
   pages: {
-    about: { title: "A student who learns by building.", introduction: "I’m Shivam Shukla, a third-year Computer Science student at Sitare University in Lucknow. I like finding everyday problems and turning them into software that feels useful, clear, and human.", continuation: "Right now, I’m building Thravia and taking on freelance work. I’m still early in the journey, which means there is always something new to understand and something worth shipping.", timelineHeading: "Leadership came first. Building followed.", capabilitiesHeading: "From rough idea to something people can use.", capabilities: [{ title: "Product thinking", description: "Start with the person, the problem, and the smallest useful version.", icon: "globe" }, { title: "Build and ship", description: "Turn the idea into a thoughtful website, app, or useful AI feature.", icon: "code" }, { title: "Clear communication", description: "Keep the work understandable, collaborative, and moving forward.", icon: "message" }], closingNote: "Reliance Foundation Scholar · Sitare Foundation scholarship recipient" },
+    about: { title: "A student who learns by building.", introduction: "I’m Shivam Shukla, a third-year Computer Science student at Sitare University in Lucknow. I like finding everyday problems and turning them into software that feels useful, clear, and human.", continuation: "Right now, I’m building Thravia and writing about what I learn. I’m still early in the journey, which means there is always something new to understand and something worth shipping.", timelineHeading: "Where it started, and where it’s going.", capabilitiesHeading: "From rough idea to something people can use.", capabilities: [{ title: "Product thinking", description: "Start with the person, the problem, and the smallest useful version.", icon: "globe" }, { title: "Build and ship", description: "Turn the idea into a thoughtful website, app, or useful AI feature.", icon: "code" }, { title: "Clear communication", description: "Keep the work understandable, collaborative, and moving forward.", icon: "message" }], closingNote: "Reliance Foundation Scholar · Sitare Foundation scholarship recipient" },
     hire: { title: "Bring the problem.\nWe’ll shape the product.", introduction: "I build clear, useful digital products for people who care about the problem they are solving.", servicesHeading: "Small enough to stay focused. Serious enough to ship.", servicesDescription: "Websites, mobile apps, and thoughtful AI features.", services: [{ title: "Websites", description: "Fast, responsive sites with a clear message and a polished experience.", icon: "globe" }, { title: "Mobile apps", description: "Focused app experiences built around a real task and a real audience.", icon: "folder" }, { title: "AI features", description: "Useful AI inside a product, with clear limits and a reason to exist.", icon: "code" }], processHeading: "Talk. Build. Ship.", process: [{ title: "Talk", description: "We clarify the problem, the people, and what a useful first release looks like." }, { title: "Build", description: "You see the work as it takes shape. Feedback stays concrete and frequent." }, { title: "Ship", description: "We finish the details, test the experience, and put it in people’s hands." }], closingTitle: "Tell me the messy version.", closingDescription: "It does not need to be a perfect brief. A problem and a little context are enough to begin." },
     contact: { title: "It starts with a hello.", introduction: "Have a project, a stubborn problem, or an idea you want to make real? Send the rough version. We can make it clearer together.", formHeading: "What are you thinking about?", formDescription: "A few details help me understand where to start." },
-    resume: { role: "Computer Science student and product builder", summary: "Third-year B.Tech Computer Science student at Sitare University, graduating May 2028. Builds products for real people, currently building Thravia, and is open to freelance projects.", location: "Lucknow, India", education: [{ title: "Sitare University", subtitle: "Graduating May 2028", description: "B.Tech in Computer Science. Member of the AI Club and Rhetoric Club. Class Representative in second year." }, { title: "Jawahar Navodaya Vidyalaya", subtitle: "Alumnus", description: "Class captain from class 7 to 11 and school captain in class 11." }], scholarships: ["Reliance Foundation Scholar", "Sitare Foundation scholarship recipient"], skills: [] },
+    resume: { role: "Computer Science student and product builder", summary: "Third-year B.Tech Computer Science student at Sitare University, graduating May 2028. Builds products for real people, currently building Thravia.", location: "Lucknow, India", education: [{ title: "Sitare University", subtitle: "Graduating May 2028", description: "B.Tech in Computer Science. Member of the AI Club and Rhetoric Club." }, { title: "Jawahar Navodaya Vidyalaya", subtitle: "Alumnus", description: "Alumnus of the Navodaya school system." }], scholarships: ["Reliance Foundation Scholar", "Sitare Foundation scholarship recipient"], skills: [] },
     footer: { note: "Thanks for stopping by.\nThere’s always something taking shape." },
   },
   assistantEnabled: true,

@@ -164,7 +164,7 @@ async function saveSiteCopyRecord(form: FormData) {
   }
   const profile = {
     name: clean("profile_name", 80), shortName: clean("profile_short_name", 40),
-    description: clean("profile_description", 240), availability: clean("profile_availability", 80),
+    description: clean("profile_description", 240),
     university: clean("profile_university", 100), graduation: clean("profile_graduation", 40),
     initials: clean("profile_initials", 4).toLowerCase(), photoUrl: safeExternalUrl(photoUrl) || "",
   };

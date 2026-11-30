@@ -9,7 +9,7 @@ const sectionRenderers: Record<HomeSectionType, React.ComponentType<{ content: S
 
 export default async function HomePage() {
   const content = await getSiteContent();
-  return <main id="main-content">{content.sections.filter((section) => section.visible).map((section) => {
+  return <main id="main-content">{content.sections.filter((section) => section.visible && section.type !== "hire").map((section) => {
     const Section = sectionRenderers[section.type];
     return <Section key={section.id} content={content} />;
   })}</main>;

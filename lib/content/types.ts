@@ -41,7 +41,7 @@ export type EditorialPromotions = {
 };
 
 export type SiteContent = {
-  profile: { name: string; shortName: string; initials: string; description: string; availability: string; university: string; graduation: string; photoUrl?: string };
+  profile: { name: string; shortName: string; initials: string; description: string; university: string; graduation: string; photoUrl?: string };
   navigation: NavigationItem[];
   footerNavigation: NavigationItem[];
   socials: SocialLink[];

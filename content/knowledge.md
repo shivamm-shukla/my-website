@@ -1,11 +1,11 @@
 # Shivam Shukla — verified knowledge
 
-Shivam Shukla is a third-year B.Tech Computer Science student at Sitare University in Lucknow, graduating in May 2028. He builds products for real people, is currently building Thravia, and is open to freelance projects.
+Shivam Shukla is a third-year B.Tech Computer Science student at Sitare University in Lucknow, graduating in May 2028. He builds products for real people, is currently building Thravia.
 
 ## Journey
 
-- Jawahar Navodaya Vidyalaya alumnus. Class captain from class 7 to 11 and school captain in class 11.
-- At Sitare University: member of the AI Club and Rhetoric Club; Class Representative in second year.
+- Jawahar Navodaya Vidyalaya alumnus.
+- At Sitare University: member of the AI Club and Rhetoric Club.
 - Now building Thravia, useful tools, and products for clients.
 
 ## Scholarships

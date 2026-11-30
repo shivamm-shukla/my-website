@@ -65,7 +65,7 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
     lastPath.current = pathname;
     setOpen(false);
     window.dispatchEvent(new Event("site:route"));
-    setBubble(pathname.includes("work") ? "Have you seen Thravia?" : pathname.includes("blog") ? "Grab something to read." : pathname.includes("contact") ? "Got an idea? You’re in the right place." : null);
+    setBubble(pathname.includes("work") ? "Have you seen Thravia?" : pathname.includes("blog") ? "Grab something to read." : pathname.includes("contact") ? "Say hi, I’ll point you to the form." : null);
   }, [pathname]);
 
   useLayoutEffect(() => {
@@ -76,7 +76,7 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
     if (answer !== null) answerRegion.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
   }, [answer]);
 
-  const greeting = pathname.includes("work") ? "Have you seen Thravia?" : pathname.includes("blog") ? "Grab something to read." : pathname.includes("contact") ? "Got an idea? You’re in the right place." : "Psst. I can show you around.";
+  const greeting = pathname.includes("work") ? "Have you seen Thravia?" : pathname.includes("blog") ? "Grab something to read." : pathname.includes("contact") ? "Say hi, I’ll point you to the form." : "Psst. I can show you around.";
 
   async function ask(event: React.FormEvent) {
     event.preventDefault(); const clean = question.trim(); if (!clean || asking) return;
@@ -84,7 +84,6 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
     const lower = clean.toLowerCase();
     const intent = lower.match(/thravia|brg[ -]?cli|jeetlo/);
     if (intent) { const name = intent[0].replace("brg cli", "brg-cli").replace("brgcli", "brg-cli"); setLiveAnswer(`Here’s ${name}: a confirmed project by Shivam.`); setAsking(false); router.push(`/work/${name}`); return; }
-    if (/hire|contact|quote|freelance/.test(lower)) { setAsking(false); router.push("/contact"); return; }
     if (/resume|cv/.test(lower)) { setAsking(false); router.push("/resume"); return; }
     if (/about|story|journey/.test(lower)) { setAsking(false); router.push("/about"); return; }
     if (/dark|light|theme|raat|subah/.test(lower)) { document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); setLiveAnswer("I changed the page theme."); setAsking(false); return; }
@@ -118,7 +117,7 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
     </button>
     <Dialog open={open} onClose={() => setOpen(false)} title="Meet my little sidekick." className="assistant-dialog">
       <div className="assistant-intro"><Robot pose={answer === null ? "wave" : "think"} /><div><p>Hi, curious human.</p><span>I know a little about Shivam.<br />What would you like to know?</span><button type="button" className="assistant-pin-toggle" onClick={() => window.dispatchEvent(new CustomEvent("site:robot-pin"))}>{trigger.current?.dataset.pinned === "true" ? "Let me roam" : "Pin me here"}</button></div></div>
-      <div className="assistant-quick-actions" aria-label="Quick actions">{["Projects", "Latest post", "Read aloud", "Hire Shivam", "Switch theme"].map((label) => <button key={label} type="button" onClick={() => { setQuestion(label); if (label === "Projects") router.push("/work"); else if (label === "Latest post") router.push("/blog"); else if (label === "Hire Shivam") router.push("/contact"); else if (label === "Switch theme") document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); else [...document.querySelectorAll<HTMLButtonElement>(".article-toolbar button")].find((button) => button.textContent?.includes("Listen"))?.click(); }}>{label}</button>)}</div>
+      <div className="assistant-quick-actions" aria-label="Quick actions">{["Projects", "Latest post", "Read aloud", "Switch theme"].map((label) => <button key={label} type="button" onClick={() => { setQuestion(label); if (label === "Projects") router.push("/work"); else if (label === "Latest post") router.push("/blog"); else if (label === "Switch theme") document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); else [...document.querySelectorAll<HTMLButtonElement>(".article-toolbar button")].find((button) => button.textContent?.includes("Listen"))?.click(); }}>{label}</button>)}</div>
       <form className="assistant-form" onSubmit={ask}><label htmlFor="assistant-question">Ask in English, Hindi, or Hinglish</label><div><input id="assistant-question" value={question} onChange={(event) => setQuestion(event.target.value.slice(0, 1000))} placeholder="Shivam kya build kar raha hai?" autoComplete="off" /><button type="submit" aria-label="Send question" disabled={asking || !question.trim()}><Icon name="send" size={17} /></button></div></form>
       <div className="assistant-choices" aria-label="Quick questions">{answers.map((item, index) =>
         <button type="button" key={item.question} data-dialog-autofocus={index === 0 ? true : undefined}

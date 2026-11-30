@@ -21,21 +21,21 @@ export default async function AboutPage() {
       step: "01",
       stage: "Where it started",
       title: "Navodaya",
-      description: "Jawahar Navodaya Vidyalaya alumnus. Served as class captain from class 7 to 11 and school captain in class 11. That was where I learned to take responsibility and show up for people.",
+      description: "Jawahar Navodaya Vidyalaya alumnus. That is where I grew up and learned to show up for people.",
       icon: "book" as const,
     },
     {
       step: "02",
       stage: "Learning by building",
       title: "Sitare University",
-      description: "B.Tech in Computer Science (class of 2028). Member of the AI Club and Rhetoric Club. Elected Class Representative of my batch in second year.",
+      description: "B.Tech in Computer Science (class of 2028). Member of the AI Club and Rhetoric Club.",
       icon: "graduation" as const,
     },
     {
       step: "03",
       stage: "Right now",
       title: "Building what’s next",
-      description: "Currently building Thravia (thravia.app) to make hospital visits easier for families, publishing developer tools like brg-cli on npm, and collaborating with clients.",
+      description: "Currently building Thravia (thravia.app) to make hospital visits easier for families, publishing developer tools like brg-cli on npm and shipping products for real people.",
       icon: "code" as const,
     },
   ];
@@ -50,11 +50,6 @@ export default async function AboutPage() {
       title: "Sitare Foundation Scholar",
       description: "Four-year full scholarship recipient for Computer Science excellence at Sitare University.",
       icon: "graduation" as const,
-    },
-    {
-      title: "Student Leadership",
-      description: "School captain, five-year class captain at JNV, and second-year batch Class Representative at Sitare University.",
-      icon: "heart" as const,
     },
   ];
 
@@ -72,9 +67,6 @@ export default async function AboutPage() {
               <Link href="/work" className="button">
                 See my work
                 <Icon name="arrow-right" size={17} />
-              </Link>
-              <Link href="/hire-me" className="button button-secondary">
-                Collaborate
               </Link>
               <Link href="/contact" className="button button-secondary">
                 Say hello
@@ -174,8 +166,8 @@ export default async function AboutPage() {
       {/* 5. Recognition & Scholarships */}
       <section className="site-container inner-section about-recognition-section">
         <div className="inner-section-heading">
-          <span>Scholarships &amp; Leadership</span>
-          <h2>Responsibility, given and earned.</h2>
+          <span>Scholarships</span>
+          <h2>People who backed the journey.</h2>
         </div>
         <div className="recognition-grid">
           {recognitions.map((item) => (
@@ -190,22 +182,13 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* 6. Friendly closing collaboration CTA */}
       <section className="site-container inner-section about-cta-section">
         <div className="about-cta-card">
           <div className="about-cta-copy">
-            <span className="page-kicker">Collaborate</span>
-            <h2>Have something in mind? Let&apos;s build together.</h2>
-            <p>I like collaborating on clear, useful software — whether it&apos;s a new product idea, a mobile app, or developer tools.</p>
+            <h2>Got a project or an idea? Say hello.</h2>
           </div>
           <div className="about-cta-actions">
-            <Link href="/hire-me" className="button button-on-blue">
-              Let&apos;s collaborate
-              <Icon name="arrow-up-right" size={17} />
-            </Link>
-            <Link href="/work" className="button button-secondary">
-              See my work
-            </Link>
+            <Link href="/contact" className="button button-on-blue">Contact me</Link>
           </div>
         </div>
       </section>
