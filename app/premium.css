@@ -168,3 +168,6 @@ main h1, main h2 { letter-spacing: -0.035em !important; font-weight: 700 !import
 .recognition-logo { width: fit-content; padding: 10px 16px; margin-bottom: 4px; }
 .recognition-logo img { height: 40px; max-width: 150px; }
 .recognition-icon { display: none; }
+.logo-chip img[src*="sitare-foundation"] { height: 56px; max-width: 130px; margin-block: -14px; }
+.recognition-logo img[src*="sitare-foundation"] { height: 84px; max-width: 190px; margin-block: -22px; }
+.recognition-logo img[src*="reliance-foundation"] { height: 52px; max-width: 160px; }
