@@ -10,6 +10,8 @@ const config: NextConfig = {
     useTypeScriptCli: false,
     workerThreads: true,
     cpus: 2,
+    // Matches MAX_REQUEST_BYTES in lib/upload-limits.ts. Vercel itself rejects bodies above 4.5 MB.
+    serverActions: { bodySizeLimit: "4mb" },
   },
   images: {
     formats: ["image/avif", "image/webp"],

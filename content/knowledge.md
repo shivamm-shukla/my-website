@@ -15,7 +15,7 @@ Shivam Shukla is a third-year B.Tech Computer Science student at Sitare Universi
 
 ## Confirmed projects
 
-- Thravia (thravia.app): families book a trusted companion for a loved one’s hospital visit, even when they are far away.
+- Thravia (thravia.in): families book a trusted companion for a loved one’s hospital visit, even when they are far away.
 - brg-cli: a git-style CLI that switches between AI coding CLIs such as Claude Code and Codex while carrying project context along. Published on npm as brg-cli.
 - Jeetlo: an AI-powered exam preparation Android app for Hindi-medium students from rural areas preparing for JNVST and CHS.
 

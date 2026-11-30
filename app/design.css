@@ -372,3 +372,10 @@ body { position: relative; background: var(--bg); }
   .hero-scene-circle, .hero-code-line, .hero-cursor, .hero-screen-glare { animation: none; }
   .hero-orbit-item { will-change: auto; }
 }
+
+/* Cards with a photo or banner: keep the picture in its own frame under the text, never behind it. */
+.project-card-has-cover .project-link { display: flex; flex-direction: column; min-height: 0; }
+.project-card-has-cover .project-copy { max-width: none; padding: 32px 36px 22px; }
+.project-card-has-cover .project-cover-frame { position: relative; flex: 1 1 auto; min-height: 220px; aspect-ratio: 16 / 9; margin: 0 24px 24px; border-radius: 22px; overflow: hidden; background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.project-card-has-cover .project-art-cover { object-fit: cover; }
+@media (max-width: 700px) { .project-card-has-cover .project-copy { padding: 26px 24px 18px; } .project-card-has-cover .project-cover-frame { margin: 0 16px 16px; min-height: 180px; } }

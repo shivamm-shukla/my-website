@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 export type IconName = "arrow-up-right" | "arrow-right" | "arrow-up" | "arrow-left" | "chevron" | "sun" | "moon" | "menu" | "close" | "command" | "search" | "sparkles" | "code" | "heart" | "book" | "graduation" | "check" | "send" | "message" | "file" | "folder" | "globe" | "lock" | "mail" | "bookmark" | "share" | "volume" | "link";
 
 const paths: Record<IconName, React.ReactNode> = {
-  "arrow-up-right": <><path d="M6 18 18 6M6 6h12v12" /></>,
-  "arrow-right": <><path d="M4 12h16m-6-6 6 6-6 6" /></>,
+  "arrow-up-right": <><path d="M8 16 16 8M9.5 8H16v6.5" /></>,
+  "arrow-right": <><path d="M5 12h13m-4.5-4.5L18 12l-4.5 4.5" /></>,
   "arrow-up": <><path d="M12 20V4m-6 6 6-6 6 6" /></>,
   "arrow-left": <><path d="M20 12H4m6-6-6 6 6 6" /></>,
   chevron: <path d="m8 4 8 8-8 8" />,

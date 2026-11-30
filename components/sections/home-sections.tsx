@@ -26,13 +26,16 @@ function SectionHeader({ title, description, href, linkText }: { title: string; 
   return <div className="section-heading"><div><h2>{title}</h2><p>{description}</p></div>{href && <Link href={href} className="section-link">{linkText}<Icon name="arrow-up-right" size={18} /></Link>}</div>;
 }
 
+/** The home page shows only the strongest few projects. Everything else lives on /work. */
+const HOME_PROJECT_COUNT = 3;
+
 export function WorkSection({ content }: { content: SiteContent }) {
   return <section className="work-section section-space site-container" id="work" aria-label="Selected work">
     <SectionHeader {...content.home.work} href="/work" linkText="All projects" />
-    <div className="project-grid">{content.projects.map((project) => <article key={project.id} className={`project-card project-${project.treatment}`}>
+    <div className="project-grid">{content.projects.slice(0, HOME_PROJECT_COUNT).map((project) => <article key={project.id} className={`project-card project-${project.treatment}${project.coverUrl ? " project-card-has-cover" : ""}`}>
       <div className="project-link project-card-main">
         <div className="project-copy"><div className="project-topline"><span className="project-category">{project.category}</span><span className="project-open"><Icon name="arrow-up-right" size={18} /></span></div><h3><Link href={`/work/${project.slug}`}>{project.title}</Link></h3><p className="project-tagline">{project.headline}</p><p className="project-description">{project.summary}</p></div>
-        {project.coverUrl ? <Image className="project-art-cover" src={project.coverUrl} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized/> : <ProjectArt treatment={project.treatment} />}
+        {project.coverUrl ? <div className="project-cover-frame"><Image className="project-art-cover" src={project.coverUrl} alt={`${project.title} preview`} fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized/></div> : <ProjectArt treatment={project.treatment} />}
       </div>
       <div className="project-card-footer">
         <span className="project-status"><span className={project.id === "thravia" ? "status-dot" : "status-symbol"}>{project.id === "brg-cli" ? <Icon name="code" size={14} /> : project.id === "jeetlo" ? <Icon name="book" size={13} /> : null}</span>{project.status}</span>

@@ -32,7 +32,7 @@ export default async function AboutPage() {
       step: "03",
       stage: "Right now",
       title: "Building what’s next",
-      description: "Currently building Thravia (thravia.app) to make hospital visits easier for families, publishing developer tools like brg-cli on npm and shipping products for real people.",
+      description: "Currently building Thravia (thravia.in) to make hospital visits easier for families, publishing developer tools like brg-cli on npm and shipping products for real people.",
       icon: "code" as const,
     },
   ];

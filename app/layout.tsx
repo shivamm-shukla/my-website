@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter, Noto_Sans_Devanagari } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -14,8 +15,13 @@ import "./core-pages.css";
 import "./content-pages.css";
 import "./admin.css";
 import "./additions.css";
+import "./premium.css";
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#fbfbfd" }, { media: "(prefers-color-scheme: dark)", color: "#000000" }] };
+const fontBody = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const fontDisplay = Fraunces({ subsets: ["latin"], variable: "--font-display", display: "swap", axes: ["opsz"] });
+const fontDevanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-deva", display: "swap" });
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f8f7f4" }, { media: "(prefers-color-scheme: dark)", color: "#0e0f14" }] };
 const blockIndexing = isPreview;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,5 +48,5 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     { "@context": "https://schema.org", "@type": "WebSite", name: content.profile.name, url: `${siteUrl}/` },
     { "@context": "https://schema.org", "@type": "Person", name: content.profile.name, url: siteUrl, image: `${siteUrl}/icon.png`, ...(content.socials.some((link) => link.url && /^https?:/.test(link.url)) ? { sameAs: content.socials.filter((link) => link.url && /^https?:/.test(link.url)).map((link) => link.url) } : {}), description: content.profile.description, alumniOf: [{ "@type": "CollegeOrUniversity", name: "Sitare University" }, { "@type": "EducationalOrganization", name: "Jawahar Navodaya Vidyalaya" }], knowsAbout: ["Product development", "Web development", "Mobile applications", "Artificial intelligence"] },
   ];
-  return <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth"><head><script dangerouslySetInnerHTML={{ __html: themeInitialiser }} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} /></head><body id="top"><ThemeProvider><a href="#main-content" className="skip-link">Skip to content</a><SiteHeader name={content.profile.name} navigation={content.navigation} allPages={content.footerNavigation} />{children}<SiteFooter content={content} /><ClientEnhancements assistantEnabled={content.assistantEnabled} shareTemplate={content.shareTemplate}/></ThemeProvider></body></html>;
+  return <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${fontBody.variable} ${fontDisplay.variable} ${fontDevanagari.variable}`}><head><script dangerouslySetInnerHTML={{ __html: themeInitialiser }} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} /></head><body id="top"><ThemeProvider><a href="#main-content" className="skip-link">Skip to content</a><SiteHeader name={content.profile.name} navigation={content.navigation} allPages={content.footerNavigation} />{children}<SiteFooter content={content} /><ClientEnhancements assistantEnabled={content.assistantEnabled} shareTemplate={content.shareTemplate}/></ThemeProvider></body></html>;
 }

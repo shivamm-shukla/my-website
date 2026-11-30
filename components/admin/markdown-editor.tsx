@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { marked } from "marked";
 import { uploadBlogImage } from "@/app/admin/actions";
+import { IMAGE_LIMIT_HELP, MAX_IMAGE_BYTES, checkUploadFiles, formatBytes } from "@/lib/upload-limits";
 
 type EditorMode = "write" | "split" | "preview";
 
@@ -61,6 +62,8 @@ export function MarkdownEditor({ initial = "", draftKey = "new" }: { initial?: s
 
   const uploadImage = async (file?: File) => {
     if (!file) return;
+    const tooLarge = checkUploadFiles([file]);
+    if (tooLarge) { setUploadMessage(tooLarge); if (fileInput.current) fileInput.current.value = ""; return; }
     const alt = window.prompt("Describe this image for screen readers");
     if (!alt?.trim()) { setUploadMessage("Add a short image description to continue."); return; }
     setUploadMessage("Uploading image…");
@@ -74,10 +77,10 @@ export function MarkdownEditor({ initial = "", draftKey = "new" }: { initial?: s
 
   return <div className={`markdown-editor markdown-editor-${mode}`}>
     <div className="markdown-editor-toolbar" role="toolbar" aria-label="Markdown formatting">
-      <button type="button" onClick={() => insert("## ", "", true)}>H2</button><button type="button" onClick={() => insert("**", "**")}>Bold</button><button type="button" onClick={() => insert("*", "*")}>Italic</button><button type="button" onClick={() => insert("> ", "", true)}>Quote</button><button type="button" onClick={() => insert("- ", "", true)}>List</button><button type="button" onClick={() => insert("```text\n", "\n```")}>Code</button><button type="button" onClick={() => insert("[", "](https://)")}>Link</button><button type="button" onClick={() => fileInput.current?.click()}>Image upload</button>
+      <button type="button" onClick={() => insert("## ", "", true)}>H2</button><button type="button" onClick={() => insert("**", "**")}>Bold</button><button type="button" onClick={() => insert("*", "*")}>Italic</button><button type="button" onClick={() => insert("> ", "", true)}>Quote</button><button type="button" onClick={() => insert("- ", "", true)}>List</button><button type="button" onClick={() => insert("```text\n", "\n```")}>Code</button><button type="button" onClick={() => insert("[", "](https://)")}>Link</button><button type="button" title={IMAGE_LIMIT_HELP} onClick={() => fileInput.current?.click()}>Image upload</button>
       <input ref={fileInput} className="markdown-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/avif" onChange={(event) => void uploadImage(event.target.files?.[0])}/>
     </div>
-    <div className="markdown-editor-status"><span aria-live="polite">{status}</span><span>{words} words · {readingTime} min read</span>{uploadMessage && <span aria-live="polite">{uploadMessage}</span>}</div>
+    <div className="markdown-editor-status"><span aria-live="polite">{status}</span><span>{words} words · {readingTime} min read</span><span>Images: up to {formatBytes(MAX_IMAGE_BYTES)} each</span>{uploadMessage && <span role="alert" aria-live="polite">{uploadMessage}</span>}</div>
     <div className="markdown-editor-modes" role="tablist" aria-label="Editor view">{(["write", "split", "preview"] as EditorMode[]).map((item) => <button key={item} type="button" role="tab" aria-selected={mode === item} onClick={() => setMode(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
     <div className="markdown-editor-panes">
       {mode !== "preview" && <div><label htmlFor={`blog-content-${draftKey}`}>Markdown</label><textarea ref={textarea} id={`blog-content-${draftKey}`} name="content_md" rows={18} value={value} onChange={(event) => setValue(event.target.value)} /></div>}

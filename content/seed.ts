@@ -42,7 +42,7 @@ export const siteContent: SiteContent = {
       id: "thravia", slug: "thravia", title: "Thravia", category: "Product",
       headline: "A little company.\nA lot of peace of mind.",
       summary: "A trusted companion for your loved one’s hospital visit. Even when you’re far away.",
-      status: "Currently building", treatment: "care", externalUrl: "https://thravia.app", externalLabel: "Visit Thravia",
+      status: "Currently building", treatment: "care", externalUrl: "https://www.thravia.in", externalLabel: "Visit Thravia",
       problem: "Families cannot always travel with a loved one for a hospital visit. Distance can turn an already difficult day into a lonely one.",
       built: "Thravia lets a family book a trusted companion who can be there for the hospital visit and support their loved one in person.",
       outcome: "Thravia is currently being built. Real usage and outcome details will be added only after they are ready to publish.",

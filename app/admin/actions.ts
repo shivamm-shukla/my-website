@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient, requireOwner } from "@/lib/supabase/server";
 import type { HomeSection, NavigationItem, SiteContent, SocialLink, SocialPlatform, TimelineEntry } from "@/lib/content/types";
 import { siteContent } from "@/content/seed";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, formatBytes } from "@/lib/upload-limits";
 
 export type AdminActionState = { error: string; success: string };
 
@@ -44,7 +45,7 @@ function parsePairs(raw: string, max = 12) {
 async function uploadCover(form: FormData, fallback?: string, field = "cover_file") {
   const file = form.get(field);
   if (!(file instanceof File) || !file.size) return fallback || null;
-  if (file.size > 6_000_000 || !["image/png", "image/jpeg", "image/webp", "image/avif"].includes(file.type)) throw new Error("Cover must be PNG, JPG, WebP, or AVIF under 6 MB.");
+  if (file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.includes(file.type)) throw new Error(`Image must be PNG, JPG, WebP or AVIF under ${formatBytes(MAX_IMAGE_BYTES)}.`);
   const extension = file.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "") || "webp";
   const path = `covers/${crypto.randomUUID()}.${extension}`;
   const client = admin();
@@ -57,7 +58,7 @@ export async function uploadBlogImage(form: FormData): Promise<{ url?: string; e
   await requireOwner();
   const file = form.get("content_image_file");
   if (!(file instanceof File) || !file.size) return { error: "Choose an image file first." };
-  if (file.size > 6_000_000 || !["image/png", "image/jpeg", "image/webp", "image/avif"].includes(file.type)) return { error: "Choose a PNG, JPG, WebP, or AVIF image under 6 MB." };
+  if (file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.includes(file.type)) return { error: `Choose a PNG, JPG, WebP or AVIF image under ${formatBytes(MAX_IMAGE_BYTES)}.` };
   const extension = file.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "") || "webp";
   const client = admin(); const path = `articles/${crypto.randomUUID()}.${extension}`;
   const { error } = await client.storage.from("site-media").upload(path, file, { contentType: file.type, upsert: false });
@@ -181,7 +182,7 @@ async function saveSettingsRecord(form: FormData) {
   let photoUrl = clean("profile_photo_url", 500) || String(oldProfile.photoUrl || "");
   const photo = form.get("profile_photo");
   if (photo instanceof File && photo.size) {
-    if (photo.size > 6_000_000 || !["image/png", "image/jpeg", "image/webp", "image/avif"].includes(photo.type)) throw new Error("Profile photo must be PNG, JPG, WebP, or AVIF under 6 MB.");
+    if (photo.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.includes(photo.type)) throw new Error(`Profile photo must be PNG, JPG, WebP or AVIF under ${formatBytes(MAX_IMAGE_BYTES)}.`);
     const extension = photo.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "") || "webp";
     const path = `profile/${crypto.randomUUID()}.${extension}`;
     const { error } = await client.storage.from("site-media").upload(path, photo, { contentType: photo.type, upsert: false });

@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Premium layer: the site's own identity.
+   Ivory paper, ink black, one indigo accent, a serif display face for headlines.
+   Loaded last, so it overrides tokens and polishes components without touching markup.
+   ========================================================================== */
+:root {
+  --bg: #f8f7f4; --surface: #ffffff; --fg: #14151a; --muted: #5a5c65; --line: #e6e3dc;
+  --accent: #4b3fe0; --accent-fg: #ffffff; --focus: #4b3fe0;
+  --soft: #f0eee8; --material-well: #f0eee8; --card-edge: #e2ded5; --muted-on-soft: #5a5c65;
+  --glass: #f8f7f4d9;
+  --blue-soft: #e8e6fb; --blue-ink: #2f2896;
+  --lilac-soft: #f1e8fa; --lilac-ink: #6a3fa0;
+  --peach-soft: #fbe9df; --peach-ink: #8a4a2c;
+  --green: #1f7a4d; --green-bg: #e4f3ea;
+  --care-bg: #e9e7fa; --care-ink: #272071; --care-muted: #4a4590; --care-orbit: #cfcaf5;
+  --learning-bg: #fdebdd; --learning-ink: #5f3a24; --learning-muted: #7b5640; --learning-accent: #b4532a;
+  --terminal-bg: #14151a; --terminal-ink: #f4f2ee; --terminal-line: #3a3c47; --terminal-accent: #ff9a76; --terminal-chip: #23252e;
+  --hire-start: #2b2191; --hire-end: #4b3fe0;
+  --v4-bg: var(--bg); --v4-border: var(--line); --v4-shadow: 0 22px 48px -30px rgb(20 21 26 / 28%);
+  --shadow-rgb: 20 21 26;
+  --font-ui: var(--font-body), var(--font-deva), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-serif: var(--font-display), "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --accent-grad: linear-gradient(180deg, #5d52ee 0%, #4b3fe0 55%, #4036cc 100%);
+  --lift: 0 14px 30px -14px rgb(75 63 224 / 55%);
+}
+.dark {
+  --bg: #0e0f14; --surface: #171922; --fg: #f2f1ee; --muted: #a9abb5; --line: #2a2d38;
+  --accent: #948bff; --accent-fg: #0e0f14; --focus: #b3adff;
+  --soft: #14161d; --material-well: #1a1c25; --card-edge: #2c2f3b; --glass: #0e0f14e6;
+  --blue-soft: #1d1c3d; --blue-ink: #c3beff; --lilac-soft: #2a2038; --lilac-ink: #dcc5f7; --peach-soft: #33241d; --peach-ink: #f0bf9f;
+  --green: #86dda9; --green-bg: #15271c;
+  --care-bg: #17163a; --care-ink: #e4e1ff; --care-muted: #b7b2ee; --care-orbit: #2d2b63;
+  --learning-bg: #2f2019; --learning-ink: #ffe3cf; --learning-muted: #dcbca6;
+  --terminal-bg: #0a0b0f; --terminal-line: #30323d;
+  --hire-start: #1f1a66; --hire-end: #3a30b8;
+  --v4-shadow: 0 22px 48px -30px rgb(0 0 0 / 70%);
+  --accent-grad: linear-gradient(180deg, #a49cff 0%, #948bff 60%, #857bf5 100%);
+  --lift: 0 14px 30px -14px rgb(148 139 255 / 45%);
+}
+
+/* Typography */
+body { font-family: var(--font-ui); letter-spacing: -0.005em; font-feature-settings: "ss01", "cv11"; text-rendering: optimizeLegibility; }
+h1, h2, .section-title, .hero-title, .case-title, .blog-hero h1 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.025em; font-optical-sizing: auto; }
+h1 { line-height: 1.04; }
+h2 { line-height: 1.1; }
+h3, .brand-name { font-family: var(--font-ui); font-weight: 650; letter-spacing: -0.02em; }
+em, h1 em, h2 em { font-style: italic; color: var(--accent); }
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+
+/* Atmosphere: a soft, quiet glow behind the top of every page */
+body { background:
+  radial-gradient(900px 520px at 88% -8%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+  radial-gradient(700px 480px at -8% 6%, color-mix(in srgb, #ff9a76 12%, transparent), transparent 70%),
+  var(--bg); background-attachment: fixed; }
+.dark body { background:
+  radial-gradient(900px 520px at 88% -8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+  radial-gradient(700px 480px at -8% 6%, color-mix(in srgb, #ff9a76 7%, transparent), transparent 70%),
+  var(--bg); background-attachment: fixed; }
+
+/* Header */
+.site-header { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: saturate(160%) blur(22px); -webkit-backdrop-filter: saturate(160%) blur(22px); border-bottom-color: color-mix(in srgb, var(--line) 80%, transparent); }
+.desktop-nav a { border-radius: 999px; transition: background .2s ease, color .2s ease; }
+.desktop-nav a[aria-current="page"], .desktop-nav a:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+
+/* Buttons: confident pills with a calm lift, no bouncy scale */
+.button { font-weight: 600; letter-spacing: -0.01em; background: var(--accent-grad); color: var(--accent-fg); border-color: transparent; box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), var(--lift); transition: transform .25s var(--ease-out), box-shadow .25s ease, filter .2s ease, background .2s ease; }
+.button:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.button:active { transform: translateY(0) scale(.99); }
+.button svg { transition: transform .25s var(--ease-out); }
+.button:hover svg { transform: translateX(3px); }
+.button-secondary { background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 1px 0 rgb(255 255 255 / 70%) inset, 0 8px 20px -16px rgb(20 21 26 / 40%); backdrop-filter: blur(10px); }
+.button-secondary:hover { border-color: color-mix(in srgb, var(--fg) 30%, var(--line)); }
+.dark .button-secondary { box-shadow: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
+
+/* Arrows: small, quiet chips instead of bare diagonal arrows */
+.project-open, .section-link svg, .text-link svg { transition: transform .3s var(--ease-out), background .25s ease, color .25s ease, border-color .25s ease; }
+.project-open { width: 40px; height: 40px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); background: color-mix(in srgb, currentColor 5%, transparent); }
+.project-open svg { stroke-width: 1.6; }
+.project-card:hover .project-open { background: var(--fg); color: var(--bg); border-color: var(--fg); transform: translate(2px, -2px); }
+.project-terminal:hover .project-open { background: var(--terminal-ink); color: var(--terminal-bg); border-color: var(--terminal-ink); }
+.project-card-actions a, .project-tile-actions .project-live-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.project-card-actions a svg, .project-live-link svg { width: 15px; height: 15px; padding: 5px; box-sizing: content-box; border-radius: 50%; background: color-mix(in srgb, currentColor 10%, transparent); transition: transform .25s var(--ease-out), background .2s ease; }
+.project-card-actions a:hover svg, .project-live-link:hover svg { transform: translateX(2px); background: color-mix(in srgb, currentColor 18%, transparent); }
+.section-link, .text-link { font-weight: 600; }
+
+/* Cards: calmer borders, real depth, gentle hover */
+.project-card, .project-tile, .writing-card, .post-card, .about-card { border-color: var(--card-edge); box-shadow: 0 1px 0 rgb(255 255 255 / 60%) inset, 0 24px 48px -36px rgb(20 21 26 / 32%); transition: transform .45s var(--ease-out), box-shadow .35s ease, border-color .25s ease; }
+.project-card:hover, .project-tile:hover, .writing-card:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgb(255 255 255 / 60%) inset, 0 34px 60px -34px rgb(20 21 26 / 42%); }
+.dark .project-card, .dark .project-tile, .dark .writing-card { box-shadow: 0 24px 48px -34px rgb(0 0 0 / 80%); }
+.project-category, .project-tile-category { text-transform: uppercase; letter-spacing: .12em; font-size: 11.5px; font-weight: 650; opacity: .78; }
+.project-copy h3 { font-family: var(--font-serif); font-weight: 450; letter-spacing: -0.03em; }
+
+/* Section headings */
+.section-header h2, .section-title { font-size: clamp(34px, 5vw, 56px); }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--soft) 70%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .project-card, .project-tile, .writing-card, .project-open { transition: none; }
+  .button:hover, .project-card:hover, .project-tile:hover, .writing-card:hover { transform: none; }
+}
+
+/* Editorial reading experience: this site exists to share what is built and written, so the article is the hero. */
+.article-header h1 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; }
+.article-header-copy > p { font-family: var(--font-serif); font-style: italic; font-weight: 350; color: var(--muted); }
+.prose { font-family: var(--font-serif); font-weight: 380; letter-spacing: -0.003em; line-height: 1.82; }
+.prose h2, .prose h3 { font-family: var(--font-serif); font-weight: 450; letter-spacing: -0.025em; }
+.prose h2 { font-size: clamp(30px, 3.6vw, 38px); padding-top: .4em; border-top: 1px solid var(--line); }
+.prose h2:first-child { border-top: 0; padding-top: 0; }
+.prose p, .prose li { color: color-mix(in srgb, var(--fg) 88%, var(--muted)); }
+.prose > p:first-of-type::first-letter { font-size: 3.4em; line-height: .9; float: left; padding: .06em .1em 0 0; font-weight: 500; color: var(--accent); }
+.prose strong { font-weight: 650; color: var(--fg); }
+.prose a { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); transition: text-decoration-color .2s ease; }
+.prose a:hover { text-decoration-color: var(--accent); }
+.prose blockquote { position: relative; margin-block: 2em; padding: 28px 32px 28px 40px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent); }
+.prose blockquote::before { content: "\201C"; position: absolute; left: 14px; top: 2px; font-family: var(--font-serif); font-size: 64px; line-height: 1; color: var(--accent); opacity: .55; }
+.prose blockquote p { font-size: 1.12em; font-style: italic; line-height: 1.6; }
+.prose ul { padding-left: 1.2em; }
+.prose li + li { margin-top: .45em; }
+.prose li::marker { color: var(--accent); }
+.prose ul:has(input[type="checkbox"]) { list-style: none; padding-left: 0; }
+.prose input[type="checkbox"] { accent-color: var(--accent); margin-right: .6em; }
+.prose table { border-radius: 16px; overflow: hidden; font-family: var(--font-ui); font-size: 15.5px; line-height: 1.55; }
+.prose th { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-weight: 650; }
+.prose pre, .prose :not(pre) > code { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace; }
+.prose img { box-shadow: 0 24px 48px -32px rgb(20 21 26 / 40%); }
+.article-cover { border-radius: 28px; overflow: hidden; box-shadow: 0 30px 60px -38px rgb(20 21 26 / 45%); }
+.blog-card-meta { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 650; }
