@@ -166,7 +166,7 @@ export default async function AboutPage() {
       {/* 5. Recognition & Scholarships */}
       <section className="site-container inner-section about-recognition-section">
         <div className="inner-section-heading">
-          <h2>People who backed the journey.</h2>
+          <h2>People Who Backed the Journey</h2>
         </div>
         <div className="recognition-grid">
           {recognitions.map((item) => (
@@ -185,7 +185,7 @@ export default async function AboutPage() {
       <section className="site-container inner-section about-cta-section">
         <div className="about-cta-card">
           <div className="about-cta-copy">
-            <h2>Got a project or an idea? Say hello.</h2>
+            <h2>Got a Project or an Idea? Say Hello</h2>
           </div>
           <div className="about-cta-actions">
             <Link href="/contact" className="button button-on-blue">Contact me</Link>

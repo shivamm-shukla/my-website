@@ -17,7 +17,7 @@ export default async function PostsPage() {
     <section className="inner-hero site-container compact-inner-hero posts-hero"><h1>{siteContent.home.posts.title}</h1><p>{siteContent.home.posts.description}</p></section>
     <section className="site-container posts-section">
       {posts.length ? <PostsWall posts={posts.map((post) => ({ id: post.id, platform: post.platform, url: post.url, embedHtml: post.embedHtml ? sanitizePostEmbed(post.embedHtml) : undefined, caption: post.caption, pinned: post.pinned, createdAt: post.createdAt, isDemo: !!post.isDemo }))} />
-        : <div className="public-empty"><h2>Nothing here yet.</h2><p>Posts I share on LinkedIn and X will show up here.</p></div>}
+        : <div className="public-empty"><h2>Nothing Here Yet</h2><p>Posts I share on LinkedIn and X will show up here.</p></div>}
     </section>
   </main>;
 }
