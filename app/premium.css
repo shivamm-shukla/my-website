@@ -158,3 +158,13 @@ main h1, main h2 { letter-spacing: -0.035em !important; font-weight: 700 !import
   .project-care.project-card-has-cover .project-copy { flex: 0 0 42%; max-width: 42%; padding: 48px 16px 48px 48px; }
   .project-care.project-card-has-cover .project-cover-frame { flex: 1 1 auto; align-self: center; min-height: 0; margin: 28px 28px 28px 0; }
 }
+
+/* Official logos sit on a white chip so they read in both light and dark themes */
+.logo-chip { display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 0 rgb(255 255 255 / 70%) inset; }
+.logo-chip img { display: block; height: 26px; width: auto; max-width: 96px; object-fit: contain; }
+.scholarship-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 20px; }
+.scholarship-item { display: inline-flex; align-items: center; gap: 12px; text-decoration: none !important; font-weight: 550; }
+.scholarship-item:hover { color: var(--accent); }
+.recognition-logo { width: fit-content; padding: 10px 16px; margin-bottom: 4px; }
+.recognition-logo img { height: 40px; max-width: 150px; }
+.recognition-icon { display: none; }

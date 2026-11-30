@@ -42,6 +42,7 @@ export default async function AboutPage() {
       title: "Reliance Foundation Scholar",
       description: "Recipient of the Reliance Foundation undergraduate scholarship supporting students in technology.",
       icon: "sparkles" as const,
+      logo: "/images/logos/reliance-foundation.svg",
       href: "https://www.scholarships.reliancefoundation.org/",
       linkLabel: "Reliance Foundation Scholarships",
     },
@@ -49,6 +50,7 @@ export default async function AboutPage() {
       title: "Sitare Foundation Scholar",
       description: "Four-year full scholarship recipient for Computer Science excellence at Sitare University.",
       icon: "graduation" as const,
+      logo: "/images/logos/sitare-foundation.webp",
       href: "https://sitare.org/",
       linkLabel: "Sitare Foundation",
     },
@@ -96,7 +98,7 @@ export default async function AboutPage() {
               <div className="about-card-meta">
                 <span><Icon name="globe" size={14} /> Lucknow, India</span>
                 <span><Icon name="graduation" size={14} /> <a href="https://sitare.org/" target="_blank" rel="noopener noreferrer">Sitare University &apos;28</a></span>
-                <span><Icon name="sparkles" size={14} /> <a href="https://www.scholarships.reliancefoundation.org/" target="_blank" rel="noopener noreferrer">Reliance Scholar</a></span>
+                <span><a href="https://www.scholarships.reliancefoundation.org/" target="_blank" rel="noopener noreferrer">Reliance Scholar</a></span>
               </div>
             </div>
           </div>
@@ -169,9 +171,9 @@ export default async function AboutPage() {
         <div className="recognition-grid">
           {recognitions.map((item) => (
             <article key={item.title} className="recognition-card">
-              <div className="recognition-icon">
-                <Icon name={item.icon} size={22} />
-              </div>
+              <a className="recognition-logo logo-chip" href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.linkLabel}>
+                <img src={item.logo} alt={item.linkLabel} height="40" loading="lazy" />
+              </a>
               <h3><a href={item.href} target="_blank" rel="noopener noreferrer">{item.title}</a></h3>
               <p>{item.description}</p>
               <a className="recognition-link" href={item.href} target="_blank" rel="noopener noreferrer">{item.linkLabel}</a>

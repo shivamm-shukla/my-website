@@ -54,7 +54,7 @@ export function JourneySection({ content }: { content: SiteContent }) {
   return <section className="journey-section section-space site-container" id="journey" aria-label="Journey">
     <SectionHeader {...content.home.journey} href="/about" linkText="More about me" />
     <div className="journey-grid">{content.timeline.map((entry, index) => <article className="journey-item" key={entry.title}><div className={`journey-icon journey-icon-${index}`}><Icon name={entry.icon} size={27} /></div><span className="journey-subtitle">{entry.subtitle}</span><h3>{entry.title}</h3><p>{entry.description}</p><span className="journey-number" aria-hidden="true">0{index + 1}</span></article>)}</div>
-    <div className="scholarship-note"><span className="scholarship-mark"><Icon name="sparkles" size={16} /></span><a href="https://www.scholarships.reliancefoundation.org/" target="_blank" rel="noopener noreferrer">Reliance Foundation Scholar</a><span className="scholarship-divider" /><a href="https://sitare.org/" target="_blank" rel="noopener noreferrer">Sitare Foundation scholarship recipient</a></div>
+    <div className="scholarship-note"><a className="scholarship-item" href="https://www.scholarships.reliancefoundation.org/" target="_blank" rel="noopener noreferrer"><span className="logo-chip"><img src="/images/logos/reliance-foundation.svg" alt="" width="64" height="24" loading="lazy" /></span>Reliance Foundation Scholar</a><span className="scholarship-divider" /><a className="scholarship-item" href="https://sitare.org/" target="_blank" rel="noopener noreferrer"><span className="logo-chip"><img src="/images/logos/sitare-foundation.webp" alt="" width="64" height="30" loading="lazy" /></span>Sitare Foundation scholarship recipient</a></div>
   </section>;
 }
 

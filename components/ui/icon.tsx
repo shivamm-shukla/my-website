@@ -34,7 +34,7 @@ const paths: Record<IconName, React.ReactNode> = {
 };
 
 /** Directional arrows are intentionally not drawn anywhere on the site: links and buttons stand on their labels. */
-const HIDDEN_ICONS: IconName[] = ["arrow-up-right", "arrow-right", "arrow-left", "arrow-up"];
+const HIDDEN_ICONS: IconName[] = ["arrow-up-right", "arrow-right", "arrow-left", "arrow-up", "sparkles"];
 
 export function Icon({ name, size = 20, className, style }: { name: IconName; size?: number; className?: string; style?: CSSProperties }) {
   if (HIDDEN_ICONS.includes(name)) return null;
