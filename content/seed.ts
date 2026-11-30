@@ -88,7 +88,7 @@ export const siteContent: SiteContent = {
     hero: {
       title: "Software for the people",
       emphasis: "most apps forget.",
-      description: "I’m Shivam, a student builder from Lucknow. I make apps in Hindi and English for families, students and small shopkeepers, and write about how they’re built. Currently building Thravia.",
+      description: "I’m Shivam, a student builder from Lucknow. I make apps in Hindi and English for families, students and small shopkeepers, and write about how they’re built.",
       note: "Built in the open.\nWritten down.",
       caption: "Projects, build notes and the odd essay.",
     },
