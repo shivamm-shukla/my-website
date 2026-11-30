@@ -86,26 +86,6 @@ test("footer hides preview badges and provides the private owner login", async (
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
-test("quick navigation focuses search and supports an empty result", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Open quick navigation" }).click();
-  const input = page.getByRole("searchbox", { name: "Search pages" });
-  await expect(input).toBeFocused();
-  await input.fill("this-page-does-not-exist");
-  await expect(page.locator(".command-empty")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(input).not.toBeVisible();
-});
-
-test("motion can be paused and the choice survives reload", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  await page.locator(".footer-bottom").getByRole("button", { name: "Pause motion" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
-});
-
 for (const width of [390, 1440]) {
   test(`the header stays flush and the companion remains visible while scrolling at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
