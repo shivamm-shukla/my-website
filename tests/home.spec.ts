@@ -14,8 +14,8 @@ for (const theme of ["light", "dark"] as const) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(overflow).toBe(false);
       expect(await page.locator(".project-card").count()).toBe(3);
-      mkdirSync("docs/screenshots", { recursive: true });
-      await page.screenshot({ path: `docs/screenshots/home-${theme}-${width}.png`, fullPage: true, animations: "disabled" });
+      mkdirSync("test-results/screenshots", { recursive: true });
+      await page.screenshot({ path: `test-results/screenshots/home-${theme}-${width}.png`, fullPage: true, animations: "disabled" });
     });
   }
   for (const width of [390, 1440]) {
