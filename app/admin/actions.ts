@@ -211,8 +211,8 @@ async function saveSiteCopyRecord(form: FormData) {
     sections = parsed.filter((item) => allowed.has(String(item.type))).map((item) => ({ id: String(item.type), type: String(item.type) as HomeSection["type"], visible: Boolean(item.visible) }));
     if (new Set(sections.map((section) => section.type)).size !== sections.length || !sections.some((section) => section.type === "hero" && section.visible)) throw new Error("The Home page must keep one visible hero section.");
   } catch { throw new Error("Check Home section order and visibility before saving."); }
-  const navigation = parseNavigation(clean("navigation", 2000), ["/", "/about", "/work", "/blog", "/resume", "/contact"]);
-  const footerNavigation = parseNavigation(clean("footer_navigation", 4000), ["/", "/about", "/work", "/posts", "/blog", "/hire-me", "/resume", "/contact"]);
+  const navigation = parseNavigation(clean("navigation", 2000), ["/", "/about", "/work", "/blog", "/contact"]);
+  const footerNavigation = parseNavigation(clean("footer_navigation", 4000), ["/", "/about", "/work", "/posts", "/blog", "/contact"]);
   const assistantEnabled = checked(form, "assistant_enabled");
   const shareTemplate = (["aurora", "sunrise", "ocean", "paper"].includes(value(form, "share_template")) ? value(form, "share_template") : "aurora") as SiteContent["shareTemplate"];
   let timeline: TimelineEntry[];
@@ -225,7 +225,7 @@ async function saveSiteCopyRecord(form: FormData) {
   const content = { ...oldContent, profile, home, pages, socials, sections, navigation, footerNavigation, timeline, assistantEnabled, shareTemplate };
   const { error } = await client.from("site_settings").upsert({ id: "default", content, public_read: true, updated_at: new Date().toISOString() }, { onConflict: "id" });
   if (error) throw error;
-  for (const path of ["/", "/about", "/blog", "/posts", "/work", "/hire-me", "/contact", "/resume", "/admin"]) revalidatePath(path);
+  for (const path of ["/", "/about", "/blog", "/posts", "/work", "/contact", "/admin"]) revalidatePath(path);
 }
 
 export async function saveSiteCopy(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {

@@ -15,7 +15,7 @@ export function HeroSection({ content }: { content: SiteContent }) {
     <div className="hero-copy">
       <h1 id="hero-heading"><span>{hero.title}</span><span className="hero-emphasis">{hero.emphasis}</span></h1>
       <p className="hero-description">{hero.description}</p>
-      <div className="hero-actions"><a href="#work" className="button">See my work <Icon name="arrow-right" size={17} /></a><Link href="/hire-me" className="button button-secondary">Collaborate</Link></div>
+      <div className="hero-actions"><a href="#work" className="button">See my work <Icon name="arrow-right" size={17} /></a><Link href="/blog" className="button button-secondary">Read my writing</Link></div>
       {availableSocials.length > 0 && <SocialLinks links={availableSocials} />}
     </div>
     <HeroScene />

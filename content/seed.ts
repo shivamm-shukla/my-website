@@ -15,13 +15,12 @@ export const siteContent: SiteContent = {
     { label: "Work", href: "/work" },
     { label: "About", href: "/about" },
     { label: "Writing", href: "/blog" },
-    { label: "Resume", href: "/resume" },
   ],
   footerNavigation: [
     { label: "Home", href: "/" }, { label: "About", href: "/about" },
     { label: "Work", href: "/work" }, { label: "Posts", href: "/posts" },
     { label: "Blog", href: "/blog" },
-    { label: "Resume", href: "/resume" }, { label: "Contact", href: "/contact" },
+    { label: "Contact", href: "/contact" },
   ],
   socials: [
     { platform: "linkedin", label: "LinkedIn", url: null },

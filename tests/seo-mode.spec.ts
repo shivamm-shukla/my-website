@@ -28,7 +28,7 @@ test(`sitemap, robots, and index directives match ${preview ? "preview" : "live"
   expect(homeRobots).not.toContain("noindex");
 
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  const required = ["/", "/about", "/work", "/blog", "/posts", "/resume", "/hire-me", "/contact"];
+  const required = ["/", "/about", "/work", "/blog", "/posts", "/contact"];
   for (const route of required) expect(locations).toContain(`https://shivamshukla.site${route}`);
   expect(locations.every((location) => location.startsWith("https://shivamshukla.site/"))).toBe(true);
   expect([...sitemap.matchAll(/<lastmod>[^<]+<\/lastmod>/g)]).toHaveLength(locations.length);

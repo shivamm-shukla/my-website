@@ -84,7 +84,6 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
     const lower = clean.toLowerCase();
     const intent = lower.match(/thravia|brg[ -]?cli|jeetlo/);
     if (intent) { const name = intent[0].replace("brg cli", "brg-cli").replace("brgcli", "brg-cli"); setLiveAnswer(`Here’s ${name}: a confirmed project by Shivam.`); setAsking(false); router.push(`/work/${name}`); return; }
-    if (/resume|cv/.test(lower)) { setAsking(false); router.push("/resume"); return; }
     if (/about|story|journey/.test(lower)) { setAsking(false); router.push("/about"); return; }
     if (/dark|light|theme|raat|subah/.test(lower)) { document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); setLiveAnswer("I changed the page theme."); setAsking(false); return; }
     if (/pin|stay|stop/.test(lower)) { window.dispatchEvent(new CustomEvent("site:robot-pin", { detail: true })); setLiveAnswer("I’ll stay right here. Tap me when you want me to roam again."); setAsking(false); return; }

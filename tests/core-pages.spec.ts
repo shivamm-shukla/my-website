@@ -1,7 +1,7 @@
 import { test, expect } from "playwright/test";
 import { source as axeSource } from "axe-core";
 
-const routes = ["/about", "/work", "/work/thravia", "/work/brg-cli", "/work/jeetlo", "/hire-me", "/contact", "/resume"];
+const routes = ["/about", "/work", "/work/thravia", "/work/brg-cli", "/work/jeetlo", "/contact", "/posts", "/blog"];
 
 for (const theme of ["light", "dark"] as const) {
   for (const width of [360, 1440]) {

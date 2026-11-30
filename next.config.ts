@@ -16,6 +16,12 @@ const config: NextConfig = {
     deviceSizes: [360, 390, 640, 768, 1024, 1280, 1440, 1920, 2560],
     remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [],
   },
+  async redirects() {
+    return [
+      { source: "/hire-me", destination: "/contact", permanent: true },
+      { source: "/resume", destination: "/about", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

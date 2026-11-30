@@ -32,8 +32,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...content.projects.map((project) => ({ url: url(`/work/${encodeURIComponent(project.slug)}`), lastModified: validDate(project.updatedAt) || staticDate, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: url("/blog"), lastModified: newestDate(articleDates, staticDate), changeFrequency: "weekly", priority: 0.9 },
     ...content.articles.filter((article) => !article.isDemo).map((article) => ({ url: url(`/blog/${encodeURIComponent(article.slug)}`), lastModified: validDate(article.updatedAt) || validDate(article.publishedAt) || staticDate, changeFrequency: "monthly" as const, priority: 0.7 })),
-    { url: url("/resume"), lastModified: staticDate, changeFrequency: "monthly", priority: 0.6 },
-    { url: url("/hire-me"), lastModified: staticDate, changeFrequency: "monthly", priority: 0.7 },
     { url: url("/contact"), lastModified: staticDate, changeFrequency: "yearly", priority: 0.5 },
     { url: url("/posts"), lastModified: newestDate(postDates, staticDate), changeFrequency: "weekly", priority: 0.6 },
   ];
