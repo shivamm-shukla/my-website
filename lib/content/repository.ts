@@ -1,6 +1,12 @@
 import { siteContent } from "@/content/seed";
 import type { BlogArticle, Project, SiteContent, SocialPost } from "./types";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
+import { hasSupabasePublicConfig } from "@/lib/supabase/config";
+
+// Content comes from Supabase whenever it is configured, in every environment, so what the
+// owner saves in /admin is what visitors see. Seed content is only the fallback for local
+// development without a database. (isPreview above only controls search-engine indexing.)
+const useSeed = !hasSupabasePublicConfig;
 
 // Vercel's deployment environment is authoritative: Preview deployments must
 // stay private, while the Production domain must remain indexable. Local and
@@ -34,7 +40,7 @@ function mapBlog(row: Record<string, unknown>): BlogArticle {
 }
 
 export async function getPublishedPosts(): Promise<SocialPost[]> {
-  if (isPreview) return siteContent.posts;
+  if (useSeed) return siteContent.posts;
   const client = createSupabasePublicClient();
   if (!client) return [];
   const { data, error } = await client.from("posts").select("*").eq("published", true).order("pinned", { ascending: false }).order("created_at", { ascending: false });
@@ -43,7 +49,7 @@ export async function getPublishedPosts(): Promise<SocialPost[]> {
 }
 
 export async function getPublishedBlogs(): Promise<BlogArticle[]> {
-  if (isPreview) return siteContent.articles;
+  if (useSeed) return siteContent.articles;
   const client = createSupabasePublicClient();
   if (!client) return [];
   const { data, error } = await client.from("blogs").select("*").eq("published", true).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false });
@@ -77,49 +83,18 @@ export async function getSiteContent(): Promise<SiteContent> {
   let assistantEnabled = siteContent.assistantEnabled;
   let shareTemplate = siteContent.shareTemplate;
   let updatedAt: string | undefined;
-  if (!isPreview) {
-    projects = [];
+  if (!useSeed) {
     const client = createSupabasePublicClient();
     if (client) {
       const { data } = await client.from("projects").select("*").eq("published", true).order("order", { ascending: true });
-      if (data) projects = data.map(mapProject);
+      if (data && data.length) projects = data.map(mapProject);
       const settings = await client.from("site_settings").select("content,updated_at").eq("id", "default").maybeSingle();
       if (settings.data?.updated_at) updatedAt = String(settings.data.updated_at);
       const value = settings.data?.content as Partial<SiteContent> | undefined;
-      if (value?.promotions) {
-        const stored = value.promotions;
-        promotions = {
-          ...promotions, ...stored,
-          newsletter: { ...promotions.newsletter, ...stored.newsletter },
-          sponsor: { ...promotions.sponsor, ...stored.sponsor },
-          focus: { ...promotions.focus, ...stored.focus },
-          thought: { ...promotions.thought, ...stored.thought },
-        };
-      }
       if (value?.profile) profile = { ...profile, ...value.profile };
       if (value?.socials) socials = value.socials;
-      if (value?.sections) sections = value.sections;
-      if (value?.navigation) navigation = value.navigation;
-      if (value?.footerNavigation) footerNavigation = value.footerNavigation;
       if (typeof value?.assistantEnabled === "boolean") assistantEnabled = value.assistantEnabled;
-      if (["aurora", "sunrise", "ocean", "paper"].includes(String(value?.shareTemplate))) shareTemplate = value?.shareTemplate as SiteContent["shareTemplate"];
-      if (value?.pages) {
-        pages = {
-          ...pages, ...value.pages,
-          about: { ...pages.about, ...value.pages.about }, hire: { ...pages.hire, ...value.pages.hire },
-          contact: { ...pages.contact, ...value.pages.contact }, resume: { ...pages.resume, ...value.pages.resume },
-          footer: { ...pages.footer, ...value.pages.footer },
-        };
-      }
-      if (value?.home) {
-        home = {
-          ...home, ...value.home,
-          hero: { ...home.hero, ...value.home.hero }, work: { ...home.work, ...value.home.work },
-          focus: { ...home.focus, ...value.home.focus }, journey: { ...home.journey, ...value.home.journey },
-          posts: { ...home.posts, ...value.home.posts }, writing: { ...home.writing, ...value.home.writing },
-          hire: { ...home.hire, ...value.home.hire },
-        };
-      }
+      if (value?.home?.hero) home = { ...home, hero: { ...home.hero, ...value.home.hero } };
     }
   }
   return {
