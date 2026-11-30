@@ -13,10 +13,6 @@ docs/*
 !docs/DEPLOY.md
 !docs/TODO-OWNER.md
 !docs/ARCHITECTURE.md
-!docs/PROGRESS.md
-!docs/lighthouse/
-!docs/lighthouse/**
-!docs/screenshots/
 AGENTS.md
 
 .vercel
