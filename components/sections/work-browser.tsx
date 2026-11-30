@@ -6,6 +6,7 @@ import Image from "next/image";
 import type { Project, ProjectCategory } from "@/lib/content/types";
 import { Icon } from "@/components/ui/icon";
 import { ProjectArt } from "@/components/sections/project-art";
+import { heading } from "@/lib/headline";
 
 const filters: Array<"All" | ProjectCategory> = ["All", "Product", "Developer tools", "Education"];
 
@@ -24,7 +25,7 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
         </div>
         <span className="project-tile-category">{project.category}</span>
         <h2><Link href={`/work/${project.slug}`}>{project.title}</Link></h2>
-        <p className="project-tile-headline">{project.headline.replace("\n", " ")}</p>
+        <p className="project-tile-headline">{heading(project.headline)}</p>
         <p className="project-tile-summary">{project.summary}</p>
         <div className="project-tile-actions"><Link href={`/work/${project.slug}`} className="button button-small">Case study<Icon name="arrow-right" size={15}/></Link>{project.externalUrl && <a href={project.externalUrl} target="_blank" rel="noopener noreferrer" className="project-live-link">{project.externalLabel || "Live site"}<Icon name="arrow-up-right" size={15}/></a>}</div>
       </article>)}

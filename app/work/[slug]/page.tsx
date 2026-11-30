@@ -8,6 +8,7 @@ import { VideoPlayer } from "@/components/ui/video-player";
 import { parseVideoUrl } from "@/lib/video";
 import { pageMetadata } from "@/lib/seo";
 import { ProjectArt } from "@/components/sections/project-art";
+import { heading } from "@/lib/headline";
 
 export async function generateStaticParams() { return (await getSiteContent()).projects.map(({ slug }) => ({ slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -43,7 +44,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     <article className="project-story site-container">
       <Link href="/work" className="back-link"><Icon name="arrow-left" size={16}/>Work</Link>
-      <header className="project-story-header"><span className="project-category">{project.status || project.category}</span><h1>{project.title}</h1><p>{project.headline.replace("\n", " ")}</p><div className="case-actions">{links.slice(0, 2).map((link) => <a key={link.url} className="button button-secondary" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<Icon name="arrow-up-right" size={16}/></a>)}</div></header>
+      <header className="project-story-header"><span className="project-category">{project.status || project.category}</span><h1>{project.title}</h1><p>{heading(project.headline)}</p><div className="case-actions">{links.slice(0, 2).map((link) => <a key={link.url} className="button button-secondary" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<Icon name="arrow-up-right" size={16}/></a>)}</div></header>
       <div className="case-cover">{cover ? <Image src={cover} alt={`${project.title} project cover`} fill priority sizes="(max-width: 760px) 94vw, 820px" unoptimized/> : <ProjectArt treatment={project.treatment}/>}</div>
       {video && <section className="project-detail-section project-video" aria-label="Demo video"><h2>Demo</h2><VideoPlayer video={video} title={project.title} /></section>}
       <section className="case-facts" aria-label="Project facts"><div><strong>{project.category}</strong><span>Type</span></div><div><strong>{project.status || ""}</strong><span>Status</span></div>{project.tech.length > 0 && <div><strong>{project.tech.join(", ")}</strong><span>Built with</span></div>}</section>

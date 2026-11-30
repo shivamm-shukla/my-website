@@ -7,13 +7,14 @@ import { SocialLinks } from "@/components/ui/social-links";
 import { EditorialArt, Sculpture } from "./editorial-art";
 import { HeroScene } from "./hero-scene";
 import { ProjectArt } from "./project-art";
+import { heading } from "@/lib/headline";
 
 export function HeroSection({ content }: { content: SiteContent }) {
   const { hero } = content.home;
   const availableSocials = content.socials.filter((social) => social.url);
   return <section className="hero-section site-container" aria-labelledby="hero-heading">
     <div className="hero-copy">
-      <h1 id="hero-heading"><span>{hero.title}</span><span className="hero-emphasis">{hero.emphasis}</span></h1>
+      <h1 id="hero-heading"><span>{heading(hero.title)}</span><span className="hero-emphasis">{heading(hero.emphasis)}</span></h1>
       <p className="hero-description">{hero.description}</p>
       <div className="hero-actions"><a href="#work" className="button">See my work <Icon name="arrow-right" size={17} /></a><Link href="/blog" className="button button-secondary">Read my writing</Link></div>
       {availableSocials.length > 0 && <SocialLinks links={availableSocials} />}
@@ -23,7 +24,7 @@ export function HeroSection({ content }: { content: SiteContent }) {
 }
 
 function SectionHeader({ title, description, href, linkText }: { title: string; description: string; href?: string; linkText?: string }) {
-  return <div className="section-heading"><div><h2>{title}</h2><p>{description}</p></div>{href && <Link href={href} className="section-link">{linkText}<Icon name="arrow-up-right" size={18} /></Link>}</div>;
+  return <div className="section-heading"><div><h2>{heading(title)}</h2><p>{description}</p></div>{href && <Link href={href} className="section-link">{linkText}<Icon name="arrow-up-right" size={18} /></Link>}</div>;
 }
 
 /** The home page shows only the strongest few projects. Everything else lives on /work. */
@@ -34,7 +35,7 @@ export function WorkSection({ content }: { content: SiteContent }) {
     <SectionHeader {...content.home.work} href="/work" linkText="All projects" />
     <div className="project-grid">{content.projects.slice(0, HOME_PROJECT_COUNT).map((project) => <article key={project.id} className={`project-card project-${project.treatment}${project.coverUrl ? " project-card-has-cover" : ""}`}>
       <div className="project-link project-card-main">
-        <div className="project-copy"><div className="project-topline"><span className="project-category">{project.category}</span><span className="project-open"><Icon name="arrow-up-right" size={18} /></span></div><h3><Link href={`/work/${project.slug}`}>{project.title}</Link></h3><p className="project-tagline">{project.headline}</p><p className="project-description">{project.summary}</p></div>
+        <div className="project-copy"><div className="project-topline"><span className="project-category">{project.category}</span><span className="project-open"><Icon name="arrow-up-right" size={18} /></span></div><h3><Link href={`/work/${project.slug}`}>{project.title}</Link></h3><p className="project-tagline">{heading(project.headline)}</p><p className="project-description">{project.summary}</p></div>
         {project.coverUrl ? <div className="project-cover-frame"><Image className="project-art-cover" src={project.coverUrl} alt={`${project.title} preview`} fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized/></div> : <ProjectArt treatment={project.treatment} />}
       </div>
       <div className="project-card-footer">
