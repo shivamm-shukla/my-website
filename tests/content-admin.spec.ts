@@ -46,6 +46,10 @@ test("RSS, OG image, chat fallback, and cron protection respond correctly", asyn
   expect(await chat.text()).toContain("Shivam");
   const hindi = await request.post("/api/chat", { data: { messages: [{ role: "user", content: "थ्राविया क्या है?" }] } });
   expect(await hindi.text()).toContain("Thravia");
+  const clubs = await request.post("/api/chat", { data: { messages: [{ role: "user", content: "Which clubs is he a member of?" }] } });
+  expect(await clubs.text()).toContain("AI Club");
+  const live = await request.post("/api/chat", { data: { messages: [{ role: "user", content: "Tell me about brg-cli" }] } });
+  expect(await live.text()).toContain("brg-cli");
   const cron = await request.get("/api/keep-alive");
   expect(cron.status()).toBe(401);
 });

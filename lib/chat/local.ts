@@ -4,6 +4,8 @@
  */
 export type LocalAnswer = { text: string; href: string };
 type Lang = "en" | "hl" | "hi";
+/** Live site content, so new projects, articles and facts are answered without editing this file. */
+export type ChatContext = { projects: Array<{ slug: string; title: string; summary?: string }>; articles: Array<{ slug: string; title: string; excerpt?: string }>; knowledge: string };
 type Entry = { match: RegExp; href: string; en: string; hl: string; hi: string };
 
 const entries: Entry[] = [
@@ -73,9 +75,39 @@ function detect(question: string): Lang {
   return "en";
 }
 
-export function answerLocally(question: string): LocalAnswer {
+const stop = new Set("a an and are as at be by can do does for from has have he her him his how i in is it its me of on or please shivam shukla tell the their there this to was what when where which who why will with you your about know any".split(" "));
+const tokens = (text: string) => (text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).filter((word) => !stop.has(word)).map((word) => word.length > 4 ? word.replace(/(ing|es|s)$/, "") : word);
+const clip = (text: string, max = 300) => text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, "")}...` : text;
+
+function fromContext(question: string, lang: Lang, context?: ChatContext): LocalAnswer | null {
+  if (!context) return null;
+  const lower = question.toLowerCase();
+  const project = context.projects.find((item) => lower.includes(item.title.toLowerCase()));
+  if (project) return { text: `${project.title}: ${clip(project.summary || "Details are on its page.")}`, href: `/work/${project.slug}` };
+  const article = context.articles.find((item) => lower.includes(item.title.toLowerCase()));
+  if (article) return { text: `${article.title}. ${clip(article.excerpt || "You can read it on the blog.")}`, href: `/blog/${article.slug}` };
+  if (/project|build|built|making|work\b|kya bana|बना|प्रोजेक्ट/i.test(question) && context.projects.length) {
+    const lead = { en: "Projects so far: ", hl: "Ab tak ke projects: ", hi: "अब तक के प्रोजेक्ट: " }[lang];
+    return { text: lead + context.projects.map((item) => item.title).join(", ") + ".", href: "/work" };
+  }
+  const wanted = new Set(tokens(question));
+  if (!wanted.size) return null;
+  const lines = context.knowledge.split("\n").map((line) => line.replace(/^[-#\s]+/, "").trim()).filter((line) => line.length > 25 && !/^do not claim/i.test(line));
+  const best = lines.map((line) => ({ line, score: tokens(line).filter((word) => wanted.has(word)).length })).sort((x, y) => y.score - x.score)[0];
+  return best && best.score > 0 ? { text: clip(best.line, 360), href: "/about" } : null;
+}
+
+export function answerLocally(question: string, context?: ChatContext): LocalAnswer {
   const clean = question.trim();
   const lang = detect(clean);
-  const entry = greeting.match.test(clean) && clean.split(/\s+/).length <= 3 ? greeting : entries.find((item) => item.match.test(clean)) || fallback;
-  return { text: entry[lang], href: entry.href };
+  const pick = (entry: Entry): LocalAnswer => ({ text: entry[lang], href: entry.href });
+  if (greeting.match.test(clean) && clean.split(/\s+/).length <= 3) return pick(greeting);
+  const [hire, ...rest] = entries;
+  if (hire.match.test(clean)) return pick(hire);
+  // Confirmed projects keep hand-written Hindi and Hinglish answers; anything else comes from live content.
+  const named = rest.slice(0, 3).find((item) => item.match.test(clean));
+  if (named) return pick(named);
+  const live = fromContext(clean, lang, context);
+  if (live) return live;
+  return pick(rest.slice(3).find((item) => item.match.test(clean)) || fallback);
 }
