@@ -1,6 +1,7 @@
 "use server";
 
 import { parseVideoUrl } from "@/lib/video";
+import { sanitizePostEmbed } from "@/lib/markdown";
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient, requireOwner } from "@/lib/supabase/server";
 import type { HomeSection, NavigationItem, SiteContent, SocialLink, SocialPlatform, TimelineEntry } from "@/lib/content/types";
@@ -64,13 +65,28 @@ export async function uploadBlogImage(form: FormData): Promise<{ url?: string; e
   return { url: client.storage.from("site-media").getPublicUrl(path).data.publicUrl };
 }
 
-export async function savePost(form: FormData) {
+const postHosts: Record<string, string[]> = { linkedin: ["linkedin.com"], twitter: ["x.com", "twitter.com"] };
+
+async function savePostRecord(form: FormData) {
   await requireOwner();
   const id = value(form, "id");
-  const record = { platform: value(form, "platform"), url: value(form, "url"), embed_html: value(form, "embed_html") || null, caption: value(form, "caption") || null, pinned: checked(form, "pinned"), published: checked(form, "published") };
+  const platform = value(form, "platform");
+  if (!(platform in postHosts)) throw new Error("Choose LinkedIn or X.");
+  const url = safeExternalUrl(value(form, "url"));
+  if (!url) throw new Error("Paste the full link to the post, starting with https://");
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  if (!postHosts[platform].some((allowed) => host === allowed || host.endsWith(`.${allowed}`))) throw new Error(`That link is not a ${platform === "twitter" ? "X" : "LinkedIn"} link.`);
+  const embedRaw = value(form, "embed_html");
+  const embedHtml = embedRaw ? sanitizePostEmbed(embedRaw) : "";
+  if (embedRaw && !embedHtml.includes("<iframe")) throw new Error("The embed code was not recognised. Paste the full iframe code from LinkedIn's “Embed this post”.");
+  const record = { platform, url, embed_html: embedHtml || null, caption: value(form, "caption").slice(0, 600) || null, pinned: checked(form, "pinned"), published: checked(form, "published") };
   const query = id ? admin().from("posts").update(record).eq("id", id) : admin().from("posts").insert(record);
   const { error } = await query; if (error) throw error;
   revalidatePath("/posts"); revalidatePath("/"); revalidatePath("/admin");
+}
+
+export async function savePost(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {
+  return reportAdminAction(() => savePostRecord(form));
 }
 
 async function saveBlogRecord(form: FormData) {
@@ -79,7 +95,10 @@ async function saveBlogRecord(form: FormData) {
   const title = value(form, "title");
   const coverUrl = await uploadCover(form, value(form, "cover_url"));
   const publishedAt = value(form, "published_at");
-  const record = { slug: slug(value(form, "slug") || title), title, excerpt: value(form, "excerpt"), cover_url: coverUrl, tags: value(form, "tags").split(",").map((item) => item.trim()).filter(Boolean), content_md: value(form, "content_md"), links: parseExtraLinks(value(form, "links")), published: checked(form, "published"), published_at: publishedAt ? new Date(publishedAt).toISOString() : null, reading_time: Math.max(1, Number(value(form, "reading_time")) || 1), updated_at: new Date().toISOString() };
+  const published = checked(form, "published");
+  const contentMd = value(form, "content_md");
+  const words = contentMd.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length;
+  const record = { slug: slug(value(form, "slug") || title), title, excerpt: value(form, "excerpt"), cover_url: coverUrl, tags: value(form, "tags").split(",").map((item) => item.trim()).filter(Boolean), content_md: contentMd, links: parseExtraLinks(value(form, "links")), published, published_at: publishedAt ? new Date(publishedAt).toISOString() : published ? new Date().toISOString() : null, reading_time: Math.max(1, Math.round(words / 220)), updated_at: new Date().toISOString() };
   const query = id ? admin().from("blogs").update(record).eq("id", id) : admin().from("blogs").insert(record);
   const { error } = await query; if (error) throw error;
   revalidatePath("/blog"); revalidatePath(`/blog/${record.slug}`); revalidatePath("/"); revalidatePath("/admin");
@@ -150,13 +169,15 @@ export async function saveEditorialSettings(form: FormData) {
   for (const path of ["/", "/blog", "/posts", "/work", "/admin"]) revalidatePath(path);
 }
 
-async function saveSiteCopyRecord(form: FormData) {
+async function saveSettingsRecord(form: FormData) {
   await requireOwner();
   const clean = (key: string, max: number) => value(form, key).slice(0, max);
   const client = admin();
   const { data: current } = await client.from("site_settings").select("content").eq("id", "default").maybeSingle();
   const oldContent = current?.content && typeof current.content === "object" ? current.content as Record<string, unknown> : {};
   const oldProfile = oldContent.profile && typeof oldContent.profile === "object" ? oldContent.profile as Record<string, unknown> : {};
+  const oldHome = oldContent.home && typeof oldContent.home === "object" ? oldContent.home as Record<string, unknown> : {};
+  const oldHero = oldHome.hero && typeof oldHome.hero === "object" ? oldHome.hero as Record<string, unknown> : {};
   let photoUrl = clean("profile_photo_url", 500) || String(oldProfile.photoUrl || "");
   const photo = form.get("profile_photo");
   if (photo instanceof File && photo.size) {
@@ -167,38 +188,9 @@ async function saveSiteCopyRecord(form: FormData) {
     if (error) throw error;
     photoUrl = client.storage.from("site-media").getPublicUrl(path).data.publicUrl;
   }
-  const profile = {
-    name: clean("profile_name", 80), shortName: clean("profile_short_name", 40),
-    description: clean("profile_description", 240),
-    university: clean("profile_university", 100), graduation: clean("profile_graduation", 40),
-    initials: clean("profile_initials", 4).toLowerCase(), photoUrl: safeExternalUrl(photoUrl) || "",
-  };
+  const profile = { ...oldProfile, name: clean("profile_name", 80), shortName: clean("profile_short_name", 40), description: clean("profile_description", 240), photoUrl: safeExternalUrl(photoUrl) || "" };
   if (!profile.name || !profile.shortName) throw new Error("Name and short name are required.");
-  const home = {
-    hero: {
-      title: clean("hero_title", 100), emphasis: clean("hero_emphasis", 100),
-      description: clean("hero_description", 280), note: clean("hero_note", 80), caption: clean("hero_caption", 120),
-    },
-    work: { title: clean("work_title", 100), description: clean("work_description", 240), archiveTitle: clean("work_archive_title", 100), archiveDescription: clean("work_archive_description", 240) },
-    focus: { label: clean("home_focus_label", 80), title: clean("home_focus_title", 100), description: clean("home_focus_description", 240) },
-    journey: { title: clean("journey_title", 100), description: clean("journey_description", 240) },
-    posts: { title: clean("posts_title", 100), description: clean("posts_description", 240) },
-    writing: { title: clean("writing_title", 100), description: clean("writing_description", 240) },
-    hire: { title: clean("hire_title", 100), description: clean("hire_description", 240), action: clean("hire_action", 60) },
-  };
-  const capabilities = parsePairs(value(form, "about_capabilities"), 8).map((item, index) => ({ ...item, icon: siteContent.pages.about.capabilities[index % siteContent.pages.about.capabilities.length].icon }));
-  const services = parsePairs(value(form, "hire_services"), 8).map((item, index) => ({ ...item, icon: siteContent.pages.hire.services[index % siteContent.pages.hire.services.length].icon }));
-  const process = parsePairs(value(form, "hire_process"), 8);
-  const education = parsePairs(value(form, "resume_education"), 8).map((item, index) => ({ ...item, subtitle: siteContent.pages.resume.education[index]?.subtitle || "" }));
-  const scholarships = value(form, "resume_scholarships").split("\n").map((item) => item.trim().slice(0, 120)).filter(Boolean).slice(0, 8);
-  const skills = value(form, "resume_skills").split("\n").map((item) => item.trim().slice(0, 80)).filter(Boolean).slice(0, 30);
-  const pages = {
-    about: { title: clean("about_title", 100), introduction: clean("about_introduction", 400), continuation: clean("about_continuation", 400), timelineHeading: clean("about_timeline_heading", 120), capabilitiesHeading: clean("about_capabilities_heading", 120), capabilities, closingNote: clean("about_closing_note", 180) },
-    hire: { title: clean("hire_page_title", 120), introduction: clean("hire_page_introduction", 400), servicesHeading: clean("hire_services_heading", 120), servicesDescription: clean("hire_services_description", 300), services, processHeading: clean("hire_process_heading", 120), process, closingTitle: clean("hire_closing_title", 120), closingDescription: clean("hire_closing_description", 300) },
-    contact: { title: clean("contact_title", 100), introduction: clean("contact_introduction", 400), formHeading: clean("contact_form_heading", 120), formDescription: clean("contact_form_description", 260) },
-    resume: { role: clean("resume_role", 100), summary: clean("resume_summary", 400), location: clean("resume_location", 100), education, scholarships, skills },
-    footer: { note: clean("footer_note", 180) },
-  };
+  const hero = { ...oldHero, title: clean("hero_title", 100), emphasis: clean("hero_emphasis", 100), description: clean("hero_description", 280) };
   const platforms: SocialPlatform[] = ["linkedin", "twitter", "instagram", "whatsapp", "email", "youtube", "github", "website"];
   let socials: SocialLink[];
   try {
@@ -209,32 +201,14 @@ async function saveSiteCopyRecord(form: FormData) {
     }).filter((item) => item.label);
     if (new Set(socials.map((item) => item.platform)).size !== socials.length) throw new Error("Each social platform can appear once.");
   } catch { throw new Error("Check the social links before saving. Each link needs a unique platform and a valid URL."); }
-  let sections: HomeSection[];
-  try {
-    const parsed = JSON.parse(clean("home_sections_json", 4000)) as Array<Record<string, unknown>>;
-    const allowed = new Set(["hero", "work", "focus", "journey", "posts", "writing", "hire"]);
-    sections = parsed.filter((item) => allowed.has(String(item.type))).map((item) => ({ id: String(item.type), type: String(item.type) as HomeSection["type"], visible: Boolean(item.visible) }));
-    if (new Set(sections.map((section) => section.type)).size !== sections.length || !sections.some((section) => section.type === "hero" && section.visible)) throw new Error("The Home page must keep one visible hero section.");
-  } catch { throw new Error("Check Home section order and visibility before saving."); }
-  const navigation = parseNavigation(clean("navigation", 2000), ["/", "/about", "/work", "/blog", "/contact"]);
-  const footerNavigation = parseNavigation(clean("footer_navigation", 4000), ["/", "/about", "/work", "/posts", "/blog", "/contact"]);
-  const assistantEnabled = checked(form, "assistant_enabled");
-  const shareTemplate = (["aurora", "sunrise", "ocean", "paper"].includes(value(form, "share_template")) ? value(form, "share_template") : "aurora") as SiteContent["shareTemplate"];
-  let timeline: TimelineEntry[];
-  try {
-    const parsed = JSON.parse(clean("timeline_json", 8000)) as Array<Record<string, unknown>>;
-    const icons = new Set(["book", "graduation", "code", "sparkles"]);
-    timeline = parsed.map((item) => ({ title: String(item.title || "").trim().slice(0, 80), subtitle: String(item.subtitle || "").trim().slice(0, 80), description: String(item.description || "").trim().slice(0, 280), icon: icons.has(String(item.icon)) ? String(item.icon) as TimelineEntry["icon"] : "code" })).filter((item) => item.title && item.description);
-    if (!timeline.length) throw new Error("Add at least one complete journey item.");
-  } catch { throw new Error("Check the journey items before saving."); }
-  const content = { ...oldContent, profile, home, pages, socials, sections, navigation, footerNavigation, timeline, assistantEnabled, shareTemplate };
+  const content = { ...oldContent, profile, home: { ...oldHome, hero }, socials, assistantEnabled: checked(form, "assistant_enabled") };
   const { error } = await client.from("site_settings").upsert({ id: "default", content, public_read: true, updated_at: new Date().toISOString() }, { onConflict: "id" });
   if (error) throw error;
   for (const path of ["/", "/about", "/blog", "/posts", "/work", "/contact", "/admin"]) revalidatePath(path);
 }
 
-export async function saveSiteCopy(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {
-  return reportAdminAction(() => saveSiteCopyRecord(form));
+export async function saveSettings(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {
+  return reportAdminAction(() => saveSettingsRecord(form));
 }
 
 export async function updateAudienceRecord(form: FormData) {

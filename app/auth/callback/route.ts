@@ -4,7 +4,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const next = searchParams.get("next") || "/admin";
+  const requested = searchParams.get("next") || "/admin";
+  // Only allow same-site paths, never //host or backslash tricks.
+  const next = requested.startsWith("/") && !requested.startsWith("//") && !requested.includes("\\") ? requested : "/admin";
 
   if (code) {
     const client = await createSupabaseServerClient();
