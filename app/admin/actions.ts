@@ -1,5 +1,6 @@
 "use server";
 
+import { parseVideoUrl } from "@/lib/video";
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient, requireOwner } from "@/lib/supabase/server";
 import type { HomeSection, NavigationItem, SiteContent, SocialLink, SocialPlatform, TimelineEntry } from "@/lib/content/types";
@@ -39,8 +40,8 @@ function parsePairs(raw: string, max = 12) {
   }).filter((item) => item.title && item.description);
 }
 
-async function uploadCover(form: FormData, fallback?: string) {
-  const file = form.get("cover_file");
+async function uploadCover(form: FormData, fallback?: string, field = "cover_file") {
+  const file = form.get(field);
   if (!(file instanceof File) || !file.size) return fallback || null;
   if (file.size > 6_000_000 || !["image/png", "image/jpeg", "image/webp", "image/avif"].includes(file.type)) throw new Error("Cover must be PNG, JPG, WebP, or AVIF under 6 MB.");
   const extension = file.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "") || "webp";
@@ -95,7 +96,11 @@ async function saveProjectRecord(form: FormData) {
   const coverUrl = await uploadCover(form, value(form, "cover_url"));
   const list = (key: string) => value(form, key).split("\n").map((item) => item.trim()).filter(Boolean);
   const sourceUrl = safeExternalUrl(value(form, "source_url"));
-  const record = { slug: slug(value(form, "slug") || title), title, summary: value(form, "summary"), category: value(form, "category"), cover_url: coverUrl, headline: value(form, "headline"), status: value(form, "status"), treatment: value(form, "treatment") || "care", problem: value(form, "problem"), built: value(form, "built"), tech: value(form, "tech").split(",").map((item) => item.trim()).filter(Boolean), features: list("features"), features_heading: value(form, "features_heading").slice(0, 100), process_steps: list("process_steps"), result: value(form, "result"), links: { primary: safeExternalUrl(value(form, "external_url")), label: value(form, "external_label"), source: sourceUrl, extra: parseExtraLinks(value(form, "extra_links")) }, order: Number(value(form, "order")) || 0, published: checked(form, "published"), updated_at: new Date().toISOString() };
+  const bannerUrl = await uploadCover(form, value(form, "banner_url"), "banner_file");
+  const videoRaw = value(form, "video_url");
+  if (videoRaw && !parseVideoUrl(videoRaw)) throw new Error("Demo video must be a YouTube, Vimeo or Loom link.");
+  const gallery = value(form, "gallery").split("\n").map((line) => line.trim()).filter(Boolean).map((line) => { const [url, ...alt] = line.split("|"); return { url: safeExternalUrl(url.trim()), alt: alt.join("|").trim().slice(0, 140) }; }).filter((item) => item.url);
+  const record = { slug: slug(value(form, "slug") || title), title, summary: value(form, "summary"), category: value(form, "category"), cover_url: coverUrl, headline: value(form, "headline"), status: value(form, "status"), treatment: value(form, "treatment") || "care", problem: value(form, "problem"), built: value(form, "built"), tech: value(form, "tech").split(",").map((item) => item.trim()).filter(Boolean), features: list("features"), features_heading: value(form, "features_heading").slice(0, 100), process_steps: list("process_steps"), result: value(form, "result"), links: { primary: safeExternalUrl(value(form, "external_url")), label: value(form, "external_label"), source: sourceUrl, extra: parseExtraLinks(value(form, "extra_links")), video: videoRaw, tutorial: safeExternalUrl(value(form, "tutorial_url")), banner: bannerUrl || "", gallery }, order: Number(value(form, "order")) || 0, published: checked(form, "published"), updated_at: new Date().toISOString() };
   const query = id ? admin().from("projects").update(record).eq("id", id) : admin().from("projects").insert(record);
   const { error } = await query; if (error) throw error;
   revalidatePath("/work"); revalidatePath(`/work/${record.slug}`); revalidatePath("/"); revalidatePath("/admin");

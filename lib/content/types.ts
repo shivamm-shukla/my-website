@@ -10,6 +10,10 @@ export type Project = {
   status: string;
   treatment: "care" | "terminal" | "learning";
   coverUrl?: string;
+  bannerUrl?: string;
+  videoUrl?: string;
+  tutorialUrl?: string;
+  gallery: Array<{ url: string; alt: string }>;
   sourceUrl?: string;
   extraLinks: Array<{ label: string; url: string }>;
   externalUrl?: string;

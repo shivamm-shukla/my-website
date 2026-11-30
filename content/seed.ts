@@ -45,7 +45,7 @@ export const siteContent: SiteContent = {
       problem: "Families cannot always travel with a loved one for a hospital visit. Distance can turn an already difficult day into a lonely one.",
       built: "Thravia lets a family book a trusted companion who can be there for the hospital visit and support their loved one in person.",
       outcome: "Thravia is currently being built. Real usage and outcome details will be added only after they are ready to publish.",
-      tech: [], features: [], featuresHeading: "", processSteps: [], extraLinks: [], published: true,
+      tech: [], features: [], featuresHeading: "", processSteps: [], gallery: [], extraLinks: [], published: true,
     },
     {
       id: "brg-cli", slug: "brg-cli", title: "brg-cli", category: "Developer tools",
@@ -55,7 +55,7 @@ export const siteContent: SiteContent = {
       problem: "Moving between AI coding CLIs usually means rebuilding the same project context for each tool.",
       built: "A git-style command-line tool that switches between Claude Code and Codex while carrying project context along.",
       outcome: "The package is published on npm as brg-cli. Usage numbers and technical details are waiting for owner confirmation.",
-      tech: [], features: [], featuresHeading: "", processSteps: [], extraLinks: [], published: true,
+      tech: [], features: [], featuresHeading: "", processSteps: [], gallery: [], extraLinks: [], published: true,
     },
     {
       id: "jeetlo", slug: "jeetlo", title: "Jeetlo", category: "Education",
@@ -65,7 +65,7 @@ export const siteContent: SiteContent = {
       problem: "Hindi-medium students from rural areas need exam preparation that feels clear, familiar, and made for their context.",
       built: "An AI-powered Android app for students preparing for JNVST and CHS in Hindi.",
       outcome: "Jeetlo exists as an Android app. Screenshots, technology choices, links, and measured outcomes still need owner confirmation.",
-      tech: [], features: [], featuresHeading: "", processSteps: [], extraLinks: [], published: true,
+      tech: [], features: [], featuresHeading: "", processSteps: [], gallery: [], extraLinks: [], published: true,
     },
   ],
   timeline: [
