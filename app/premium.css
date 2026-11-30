@@ -193,3 +193,4 @@ main h1, main h2 { letter-spacing: -0.035em !important; font-weight: 700 !import
   .journey-item { grid-template-columns: 48px 1fr; padding: 22px; gap: 16px; }
   .journey-item .journey-icon { width: 48px; height: 48px; border-radius: 16px; }
 }
+.journey-grid { align-items: start; }
