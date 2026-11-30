@@ -14,7 +14,7 @@ import "./core-pages.css";
 import "./content-pages.css";
 import "./admin.css";
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#e9eeff" }, { media: "(prefers-color-scheme: dark)", color: "#080819" }] };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#fbfbfd" }, { media: "(prefers-color-scheme: dark)", color: "#000000" }] };
 const blockIndexing = isPreview;
 
 export async function generateMetadata(): Promise<Metadata> {
