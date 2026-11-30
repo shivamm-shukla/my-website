@@ -33,14 +33,18 @@ test('roaming targets stay inside the viewport across 1,600 layouts', () => {
   }
 });
 
-test('roaming selects new horizontal and vertical targets; reading routes stay near the right edge', () => {
-  const size = { width: 46, height: 56 };
-  const first = pickRoamTarget({ width: 390, height: 844, size, random: () => .2 });
-  const second = pickRoamTarget({ width: 390, height: 844, size, random: () => .8 });
-  assert.notEqual(first.x, second.x);
-  assert.notEqual(first.y, second.y);
-  const article = pickRoamTarget({ width: 390, height: 844, size, pathname: '/blog/notes', random: () => .5 });
-  assert.equal(article.x, 334);
+test('roaming stays in the bottom-right corner on desktop and never moves on phones', () => {
+  const size = { width: 76, height: 92 };
+  const home = companionHome({ width: 1440, height: 900, size });
+  const first = pickRoamTarget({ width: 1440, height: 900, size, random: () => .1 });
+  const second = pickRoamTarget({ width: 1440, height: 900, size, random: () => .9 });
+  assert.notDeepEqual(first, second);
+  for (const point of [first, second]) {
+    assert.ok(point.x >= home.x - 96 && point.x <= home.x);
+    assert.ok(point.y >= home.y - 150 && point.y <= home.y);
+  }
+  const phone = { width: 46, height: 56 };
+  assert.deepEqual(pickRoamTarget({ width: 390, height: 844, size: phone, random: () => .2 }), pickRoamTarget({ width: 390, height: 844, size: phone, random: () => .8 }));
 });
 
 function fixture() {

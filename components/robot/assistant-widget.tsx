@@ -18,6 +18,7 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
   const [liveAnswer, setLiveAnswer] = useState("");
   const [asking, setAsking] = useState(false);
   const [bubble, setBubble] = useState<string | null>(null);
+  const history = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const trigger = useRef<HTMLButtonElement>(null);
   const openRef = useRef(open);
   const answerRegion = useRef<HTMLDivElement>(null);
@@ -82,24 +83,22 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
     event.preventDefault(); const clean = question.trim(); if (!clean || asking) return;
     setAnswer(null); setLiveAnswer(""); setAsking(true);
     const lower = clean.toLowerCase();
-    const intent = lower.match(/thravia|brg[ -]?cli|jeetlo/);
-    if (intent) { const name = intent[0].replace("brg cli", "brg-cli").replace("brgcli", "brg-cli"); setLiveAnswer(`Here’s ${name}: a confirmed project by Shivam.`); setAsking(false); router.push(`/work/${name}`); return; }
-    if (/about|story|journey/.test(lower)) { setAsking(false); router.push("/about"); return; }
-    if (/dark|light|theme|raat|subah/.test(lower)) { document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); setLiveAnswer("I changed the page theme."); setAsking(false); return; }
-    if (/pin|stay|stop/.test(lower)) { window.dispatchEvent(new CustomEvent("site:robot-pin", { detail: true })); setLiveAnswer("I’ll stay right here. Tap me when you want me to roam again."); setAsking(false); return; }
-    if (/roam|free/.test(lower)) { window.dispatchEvent(new CustomEvent("site:robot-pin", { detail: false })); setLiveAnswer("Back to wandering around."); setAsking(false); return; }
-    if (/latest post|blog|article|read/.test(lower)) { setAsking(false); router.push("/blog"); return; }
-    if (/listen|aloud/.test(lower)) { [...document.querySelectorAll<HTMLButtonElement>(".article-toolbar button")].find((button) => button.textContent?.includes("Listen"))?.click(); setLiveAnswer("I started the article read aloud."); setAsking(false); return; }
-    if (/share|story/.test(lower)) {
-      const title = document.querySelector(".article-header-copy h1")?.textContent;
-      if (title) window.dispatchEvent(new CustomEvent("share:open", { detail: { kind: "blog", title, description: document.querySelector(".article-header-copy > p")?.textContent || "A note from Shivam Shukla.", path: pathname, url: window.location.href } }));
-      setLiveAnswer(title ? "The article share card is ready." : "Open an article first and I can make a share card for it."); setAsking(false); return;
+    const words = lower.split(/\s+/).filter(Boolean).length;
+    // Only short, explicit commands are handled locally. Everything else goes to the AI so questions are answered, not hijacked.
+    const project = words <= 3 ? lower.match(/\b(thravia|brg[ -]?cli|jeetlo)\b/) : null;
+    if (project) { const name = project[1].replace(/brg[ -]?cli/, "brg-cli"); setAsking(false); setOpen(false); router.push(`/work/${name}`); return; }
+    if (/^(please )?(switch|change|toggle)( the)? (theme|mode)\b|^(dark|light) mode\b/.test(lower)) { document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); setLiveAnswer("Done, I changed the theme."); setAsking(false); return; }
+    if (/^(read aloud|listen)\b/.test(lower)) {
+      const button = [...document.querySelectorAll<HTMLButtonElement>(".article-toolbar button")].find((item) => item.textContent?.includes("Listen"));
+      button?.click(); setLiveAnswer(button ? "Reading the article aloud." : "Open an article and I can read it to you."); setAsking(false); return;
     }
     try {
-      const response = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: clean }] }) });
+      const response = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: [...history.current.slice(-4), { role: "user", content: clean }] }) });
       if (!response.ok || !response.body) throw new Error();
       const reader = response.body.getReader(); const decoder = new TextDecoder();
-      while (true) { const { done, value } = await reader.read(); if (done) break; setLiveAnswer((current) => current + decoder.decode(value, { stream: true })); }
+      let reply = "";
+      while (true) { const { done, value } = await reader.read(); if (done) break; reply += decoder.decode(value, { stream: true }); setLiveAnswer(reply); }
+      history.current = [...history.current.slice(-4), { role: "user" as const, content: clean }, { role: "assistant" as const, content: reply.slice(0, 600) }];
     } catch { setLiveAnswer("The live guide is resting right now. Try one of the quick questions below, or send Shivam a note on the Contact page."); }
     finally { setAsking(false); }
   }
@@ -115,7 +114,7 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
       {bubble && !open && <span id={bubbleId} className="assistant-bubble" role="tooltip">{bubble}</span>}
     </button>
     <Dialog open={open} onClose={() => setOpen(false)} title="Meet my little sidekick." className="assistant-dialog">
-      <div className="assistant-intro"><Robot pose={answer === null ? "wave" : "think"} /><div><p>Hi, curious human.</p><span>I know a little about Shivam.<br />What would you like to know?</span><button type="button" className="assistant-pin-toggle" onClick={() => window.dispatchEvent(new CustomEvent("site:robot-pin"))}>{trigger.current?.dataset.pinned === "true" ? "Let me roam" : "Pin me here"}</button></div></div>
+      <div className="assistant-intro"><Robot pose={answer === null ? "wave" : "think"} /><div><p>Hi, curious human.</p><span>I know a little about Shivam.<br />What would you like to know?</span></div></div>
       <div className="assistant-quick-actions" aria-label="Quick actions">{["Projects", "Latest post", "Read aloud", "Switch theme"].map((label) => <button key={label} type="button" onClick={() => { setQuestion(label); if (label === "Projects") router.push("/work"); else if (label === "Latest post") router.push("/blog"); else if (label === "Switch theme") document.querySelector<HTMLButtonElement>(".theme-toggle")?.click(); else [...document.querySelectorAll<HTMLButtonElement>(".article-toolbar button")].find((button) => button.textContent?.includes("Listen"))?.click(); }}>{label}</button>)}</div>
       <form className="assistant-form" onSubmit={ask}><label htmlFor="assistant-question">Ask in English, Hindi, or Hinglish</label><div><input id="assistant-question" value={question} onChange={(event) => setQuestion(event.target.value.slice(0, 1000))} placeholder="Shivam kya build kar raha hai?" autoComplete="off" /><button type="submit" aria-label="Send question" disabled={asking || !question.trim()}><Icon name="send" size={17} /></button></div></form>
       <div className="assistant-choices" aria-label="Quick questions">{answers.map((item, index) =>
@@ -128,8 +127,7 @@ export default function AssistantWidget({ initiallyOpen = false }: { initiallyOp
         {(liveAnswer || asking) && <div className="assistant-answer"><p>{liveAnswer || "Thinking…"}</p>{!asking && <Link className="assistant-answer-link" href="/contact" onClick={() => setOpen(false)}>Contact Shivam<Icon name="arrow-up-right" size={16} /></Link>}</div>}
         {!liveAnswer && answer !== null && <div className="assistant-answer"><p>{answers[answer].answer}</p><Link className="assistant-answer-link" href={answers[answer].href} onClick={() => setOpen(false)}>{answers[answer].link}<Icon name="arrow-up-right" size={16} /></Link></div>}
       </div>
-      <div className="assistant-bottom"><span><Icon name="lock" size={13} />Nothing you ask is saved.</span><MotionToggle compact /></div>
-      <p className="assistant-privacy">Questions are used only to generate this reply and are not stored by the site.</p>
+      <div className="assistant-bottom"><span><Icon name="lock" size={13} />Questions are used only to write this reply and are not stored.</span><MotionToggle compact /></div>
     </Dialog>
   </>;
 }
