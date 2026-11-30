@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { SiteContent } from "@/lib/content/types";
 import { Icon } from "@/components/ui/icon";
 import { SocialLinks } from "@/components/ui/social-links";
-import { mainNav } from "@/components/layout/site-header";
+import { mainNav } from "@/lib/nav";
 
 export function SiteFooter({ content }: { content: SiteContent }) {
   return <footer className="site-footer site-container">

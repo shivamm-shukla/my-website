@@ -5,14 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-provider";
 import { Icon } from "@/components/ui/icon";
-
-export const mainNav = [
-  { label: "Work", href: "/work" },
-  { label: "Blog", href: "/blog" },
-  { label: "Posts", href: "/posts" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
+import { mainNav } from "@/lib/nav";
 
 export function SiteHeader({ name }: { name: string; navigation?: unknown; allPages?: unknown }) {
   const pathname = usePathname();
