@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { ShareDesigner } from "@/components/sections/share-designer";
 
 const AssistantWidget = dynamic(() => import("@/components/robot/assistant-widget"), { ssr: false });
 
@@ -22,5 +21,5 @@ export function ClientEnhancements({ assistantEnabled = true, shareTemplate = "a
     document.addEventListener("visibilitychange", visibility);
     return () => document.removeEventListener("visibilitychange", visibility);
   }, []);
-  return <><ShareDesigner defaultTemplate={shareTemplate} />{assistantEnabled && ready ? <AssistantWidget initiallyOpen={initiallyOpen} /> : null}</>;
+  return assistantEnabled && ready ? <AssistantWidget initiallyOpen={initiallyOpen} /> : null;
 }
