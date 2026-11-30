@@ -4,7 +4,7 @@ Things only the owner can provide or do. Everything else is built.
 
 ## Content
 - [ ] Add your portrait: upload it in `/admin` → Settings (or place `public/images/shivam.jpg`).
-- [ ] Add social links in `/admin` → Settings. WhatsApp format: `https://wa.me/91XXXXXXXXXX`.
+- [ ] Add your WhatsApp link in `/admin` → Settings (format `https://wa.me/91XXXXXXXXXX`). LinkedIn, X, Instagram, GitHub and email are already set in `content/seed.ts`.
 - [ ] For Thravia, brg-cli and Jeetlo: add real banners, screenshots, tech list, results, and a demo video (YouTube recommended) in `/admin` → Projects. `public/images/jeetlo.png` is missing.
 - [ ] Add your LinkedIn and X posts in `/admin` → Posts. For a full LinkedIn preview, paste its "Embed this post" code.
 - [ ] Write your first real articles in `/admin` → Blog. Sample articles show only when no database is connected.

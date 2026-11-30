@@ -23,11 +23,12 @@ export const siteContent: SiteContent = {
     { label: "Contact", href: "/contact" },
   ],
   socials: [
-    { platform: "linkedin", label: "LinkedIn", url: null },
-    { platform: "twitter", label: "X / Twitter", url: null },
-    { platform: "instagram", label: "Instagram", url: null },
+    { platform: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/shivamm-shukla" },
+    { platform: "twitter", label: "X / Twitter", url: "https://x.com/shivamm_shukla0" },
+    { platform: "instagram", label: "Instagram", url: "https://www.instagram.com/shivamm.shukla00" },
     { platform: "whatsapp", label: "WhatsApp", url: null },
-    { platform: "email", label: "Email", url: null },
+    { platform: "email", label: "Email", url: "mailto:shivamm.shukla00@gmail.com" },
+    { platform: "github", label: "GitHub", url: "https://github.com/shivamm-shukla" },
   ],
   sections: ["hero", "work", "focus", "journey", "posts", "writing", "hire"].map((type) => ({ id: type, type, visible: true })) as SiteContent["sections"],
   promotions: {
