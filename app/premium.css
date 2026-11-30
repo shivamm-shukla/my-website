@@ -138,3 +138,10 @@ main h1, main h2 { letter-spacing: -0.035em !important; font-weight: 700 !import
 .section-link svg, .text-link svg, .back-link svg, .focus-link svg { width: 14px; height: 14px; padding: 7px; box-sizing: content-box; border-radius: 50%; background: color-mix(in srgb, var(--fg) 8%, transparent); transition: transform .25s var(--ease-out), background .2s ease, color .2s ease; }
 .section-link:hover svg, .text-link:hover svg, .focus-link:hover svg { background: var(--fg); color: var(--bg); transform: translate(2px, -2px); }
 .back-link:hover svg { background: var(--fg); color: var(--bg); transform: translateX(-2px); }
+
+/* No arrows: the circles that only held an arrow are gone, and links keep their labels. */
+.project-open, .writing-open { display: none; }
+.back-link, .section-link, .text-link, .focus-link { gap: 0; }
+
+/* Gradient headline text: give descenders (g, p, y) room so they are never clipped. */
+.hero-section h1 .hero-emphasis { display: inline-block; padding-bottom: .16em; margin-bottom: -.12em; line-height: 1.12; }

@@ -33,6 +33,10 @@ const paths: Record<IconName, React.ReactNode> = {
   link: <><path d="M10 13a5 5 0 0 0 7.54.54l3-3A5 5 0 0 0 13.46 3.46l-1.72 1.72"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.08 7.08l1.72-1.72"/></>,
 };
 
+/** Directional arrows are intentionally not drawn anywhere on the site: links and buttons stand on their labels. */
+const HIDDEN_ICONS: IconName[] = ["arrow-up-right", "arrow-right", "arrow-left", "arrow-up"];
+
 export function Icon({ name, size = 20, className, style }: { name: IconName; size?: number; className?: string; style?: CSSProperties }) {
+  if (HIDDEN_ICONS.includes(name)) return null;
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} style={style}>{paths[name]}</svg>;
 }
