@@ -44,7 +44,8 @@ h1, h2, .section-title, .hero-title, .case-title, .blog-hero h1 { font-family: v
 h1 { line-height: 1.08; }
 h2 { line-height: 1.1; }
 h3, .brand-name { font-family: var(--font-ui); font-weight: 650; letter-spacing: -0.02em; }
-em, h1 em, h2 em { font-style: normal; color: var(--accent); }
+h1 em, h2 em { font-style: normal; color: var(--accent); }
+.prose em { font-style: italic; color: inherit; }
 ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
 
 /* Atmosphere: a soft, quiet glow behind the top of every page */
