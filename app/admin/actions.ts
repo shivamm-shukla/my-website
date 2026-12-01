@@ -10,6 +10,12 @@ import { IMAGE_TYPES, MAX_IMAGE_BYTES, formatBytes } from "@/lib/upload-limits";
 
 export type AdminActionState = { error: string; success: string };
 
+// Search engines and feed readers read these files, so refresh them whenever public content changes.
+function revalidateSearchFiles() {
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/rss.xml");
+}
+
 async function reportAdminAction(action: () => Promise<void>): Promise<AdminActionState> {
   try {
     await action();
@@ -83,7 +89,7 @@ async function savePostRecord(form: FormData) {
   const record = { platform, url, embed_html: embedHtml || null, caption: value(form, "caption").slice(0, 600) || null, pinned: checked(form, "pinned"), published: checked(form, "published") };
   const query = id ? admin().from("posts").update(record).eq("id", id) : admin().from("posts").insert(record);
   const { error } = await query; if (error) throw error;
-  revalidatePath("/posts"); revalidatePath("/"); revalidatePath("/admin");
+  revalidatePath("/posts"); revalidatePath("/"); revalidatePath("/admin"); revalidateSearchFiles();
 }
 
 export async function savePost(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {
@@ -102,7 +108,7 @@ async function saveBlogRecord(form: FormData) {
   const record = { slug: slug(value(form, "slug") || title), title, excerpt: value(form, "excerpt"), cover_url: coverUrl, tags: value(form, "tags").split(",").map((item) => item.trim()).filter(Boolean), content_md: contentMd, links: parseExtraLinks(value(form, "links")), published, published_at: publishedAt ? new Date(publishedAt).toISOString() : published ? new Date().toISOString() : null, reading_time: Math.max(1, Math.round(words / 220)), updated_at: new Date().toISOString() };
   const query = id ? admin().from("blogs").update(record).eq("id", id) : admin().from("blogs").insert(record);
   const { error } = await query; if (error) throw error;
-  revalidatePath("/blog"); revalidatePath(`/blog/${record.slug}`); revalidatePath("/"); revalidatePath("/admin");
+  revalidatePath("/blog"); revalidatePath(`/blog/${record.slug}`); revalidatePath("/"); revalidatePath("/admin"); revalidateSearchFiles();
 }
 
 export async function saveBlog(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {
@@ -123,7 +129,7 @@ async function saveProjectRecord(form: FormData) {
   const record = { slug: slug(value(form, "slug") || title), title, summary: value(form, "summary"), category: value(form, "category"), cover_url: coverUrl, headline: value(form, "headline"), status: value(form, "status"), treatment: value(form, "treatment") || "care", problem: value(form, "problem"), built: value(form, "built"), tech: value(form, "tech").split(",").map((item) => item.trim()).filter(Boolean), features: list("features"), features_heading: value(form, "features_heading").slice(0, 100), process_steps: list("process_steps"), result: value(form, "result"), links: { primary: safeExternalUrl(value(form, "external_url")), label: value(form, "external_label"), source: sourceUrl, extra: parseExtraLinks(value(form, "extra_links")), video: videoRaw, tutorial: safeExternalUrl(value(form, "tutorial_url")), banner: bannerUrl || "", gallery }, order: Number(value(form, "order")) || 0, published: checked(form, "published"), updated_at: new Date().toISOString() };
   const query = id ? admin().from("projects").update(record).eq("id", id) : admin().from("projects").insert(record);
   const { error } = await query; if (error) throw error;
-  revalidatePath("/work"); revalidatePath(`/work/${record.slug}`); revalidatePath("/"); revalidatePath("/admin");
+  revalidatePath("/work"); revalidatePath(`/work/${record.slug}`); revalidatePath("/"); revalidatePath("/admin"); revalidateSearchFiles();
 }
 
 export async function saveProject(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {
@@ -168,6 +174,7 @@ export async function saveEditorialSettings(form: FormData) {
   const { error } = await client.from("site_settings").upsert({ id: "default", content, public_read: true, updated_at: new Date().toISOString() }, { onConflict: "id" });
   if (error) throw error;
   for (const path of ["/", "/blog", "/posts", "/work", "/admin"]) revalidatePath(path);
+  revalidateSearchFiles();
 }
 
 async function saveSettingsRecord(form: FormData) {
@@ -206,6 +213,7 @@ async function saveSettingsRecord(form: FormData) {
   const { error } = await client.from("site_settings").upsert({ id: "default", content, public_read: true, updated_at: new Date().toISOString() }, { onConflict: "id" });
   if (error) throw error;
   for (const path of ["/", "/about", "/blog", "/posts", "/work", "/contact", "/admin"]) revalidatePath(path);
+  revalidateSearchFiles();
 }
 
 export async function saveSettings(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {
@@ -231,5 +239,5 @@ export async function deleteRecord(form: FormData) {
   const table = value(form, "table"); const id = value(form, "id");
   if (!(["posts", "blogs", "projects", "messages"] as string[]).includes(table) || !id) throw new Error("Invalid delete request.");
   const { error } = await admin().from(table).delete().eq("id", id); if (error) throw error;
-  revalidatePath("/admin"); revalidatePath("/"); revalidatePath(`/${table === "blogs" ? "blog" : table === "projects" ? "work" : table}`);
+  revalidatePath("/admin"); revalidatePath("/"); revalidatePath(`/${table === "blogs" ? "blog" : table === "projects" ? "work" : table}`); revalidateSearchFiles();
 }
