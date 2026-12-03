@@ -16,3 +16,4 @@ docs/*
 AGENTS.md
 
 .vercel
+supabase/.temp/
