@@ -10,6 +10,9 @@ import { ArticleBody, ArticleProgress, ArticleToolbar } from "@/components/secti
 import { Icon } from "@/components/ui/icon";
 import { WriterCard } from "@/components/sections/editorial-promotions";
 
+// Scheduled articles become reachable at their own URL without a redeploy.
+export const revalidate = 60;
+
 export async function generateStaticParams() { return (await getPublishedBlogs()).map(({ slug }) => ({ slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const article = await getPublishedBlog((await params).slug);

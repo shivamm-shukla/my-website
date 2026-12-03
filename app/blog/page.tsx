@@ -3,6 +3,9 @@ import { pageMetadata } from "@/lib/seo";
 import { getPublishedBlogs, getSiteContent } from "@/lib/content/repository";
 import { BlogBrowser } from "@/components/sections/blog-interactions";
 
+// Keeps scheduled articles moving onto the page without an admin save.
+export const revalidate = 60;
+
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ title: "Blog", description: "Articles by Shivam Shukla on building products, developer tools and what he is learning.", path: "/blog", alternates: { types: { "application/rss+xml": "/rss.xml" } } });
 }

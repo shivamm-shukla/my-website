@@ -7,6 +7,7 @@ import { SocialLinksEditor } from "./site-settings-editors";
 import { ConfirmSubmitButton } from "./confirm-submit-button";
 import { AdminActionForm } from "./admin-action-form";
 import { IMAGE_LIMIT_HELP } from "@/lib/upload-limits";
+import { formatIstDateTime, toIstDateTimeInput } from "@/lib/india-time";
 
 type Row = Record<string, unknown>;
 export type AdminTab = "overview" | "posts" | "blog" | "projects" | "inbox" | "settings";
@@ -15,7 +16,13 @@ export const adminTabs: { id: AdminTab; label: string }[] = [
   { id: "projects", label: "Projects" }, { id: "inbox", label: "Inbox" }, { id: "settings", label: "Settings" },
 ];
 const text = (row: Row, key: string) => String(row[key] || "");
-const dateInput = (row: Row, key: string) => text(row, key) ? new Date(text(row, key)).toISOString().slice(0, 16) : "";
+
+function blogStatus(row: Row) {
+  if (!row.published) return <span className="admin-status admin-status-draft" title="Not visible on the public site yet">Draft</span>;
+  const publishedAt = text(row, "published_at");
+  if (publishedAt && new Date(publishedAt).getTime() > Date.now()) return <span className="admin-status admin-status-scheduled" title={`Scheduled for ${formatIstDateTime(publishedAt)} IST`}>Scheduled</span>;
+  return null;
+}
 
 function DeleteButton({ table, id }: { table: string; id: string }) { return <form action={deleteRecord}><input type="hidden" name="table" value={table} /><input type="hidden" name="id" value={id} /><ConfirmSubmitButton className="admin-delete" prompt="Delete this item permanently? This cannot be undone.">Delete</ConfirmSubmitButton></form>; }
 
@@ -40,7 +47,7 @@ export function AdminStudio({ posts, blogs, projects, messages, email, content, 
           <div className="admin-stats"><a href="/admin?tab=blog"><strong>{blogs.length}</strong><span>Articles</span></a><a href="/admin?tab=posts"><strong>{posts.length}</strong><span>Posts</span></a><a href="/admin?tab=projects"><strong>{projects.length}</strong><span>Projects</span></a><a href="/admin?tab=inbox"><strong>{messages.length}</strong><span>Messages</span></a></div></section>}
         {tab === "blog" && <Section title="Blog" intro="Write in Markdown. Paste a YouTube, Vimeo or Loom link on its own line to embed a video. Use the Image button to add pictures.">
           <details className="admin-editor" open={!blogs.length}><summary>New article</summary><BlogForm /></details>
-          {blogs.map((blog) => <details className="admin-editor" key={text(blog, "id")}><summary>{text(blog, "title")}{!blog.published && " (draft)"}</summary><BlogForm row={blog} /><DeleteButton table="blogs" id={text(blog, "id")} /></details>)}</Section>}
+          {blogs.map((blog) => <details className="admin-editor" key={text(blog, "id")}><summary><span className="admin-summary-label"><span className="admin-summary-title">{text(blog, "title")}</span>{blogStatus(blog)}</span></summary><BlogForm row={blog} /><DeleteButton table="blogs" id={text(blog, "id")} /></details>)}</Section>}
         {tab === "posts" && <Section title="Posts" intro="Add links to your LinkedIn and X posts. They show on the Posts page with the platform and a link to open them.">
           <details className="admin-editor" open={!posts.length}><summary>Add a post</summary><PostForm /></details>
           {posts.map((post) => <details className="admin-editor" key={text(post, "id")}><summary>{text(post, "caption").slice(0, 55) || text(post, "url")}{!post.published && " (hidden)"}</summary><PostForm row={post} /><DeleteButton table="posts" id={text(post, "id")} /></details>)}</Section>}
@@ -81,7 +88,7 @@ function BlogForm({ row = {} }: { row?: Row }) {
   return <AdminActionForm action={saveBlog} className="admin-form"><input type="hidden" name="id" value={text(row, "id")} />
     <label>Title<input name="title" defaultValue={text(row, "title")} required /></label><label>Slug<input name="slug" defaultValue={text(row, "slug")} /></label>
     <label className="wide">Excerpt<textarea name="excerpt" rows={3} defaultValue={text(row, "excerpt")} required /></label><label>Tags, comma separated<input name="tags" defaultValue={Array.isArray(row.tags) ? row.tags.join(", ") : ""} /></label>
-    <label>Cover URL<input name="cover_url" type="url" defaultValue={text(row, "cover_url")} /></label><label>Or upload cover<input name="cover_file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" /><small className="field-help">{IMAGE_LIMIT_HELP}</small></label><label>Publish date<input name="published_at" type="datetime-local" defaultValue={dateInput(row, "published_at")} /><small className="field-help">Leave empty to publish right now. Pick a future date to schedule.</small></label><label className="check"><input name="published" type="checkbox" defaultChecked={Boolean(row.published)} />Published</label>
+    <label>Cover URL<input name="cover_url" type="url" defaultValue={text(row, "cover_url")} /></label><label>Or upload cover<input name="cover_file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" /><small className="field-help">{IMAGE_LIMIT_HELP}</small></label><label>Publish date (IST)<input name="published_at" type="datetime-local" defaultValue={toIstDateTimeInput(text(row, "published_at"))} /><small className="field-help">Times are in IST. Leave empty to publish right now. Pick a future date to schedule.</small></label><label className="check"><input name="published" type="checkbox" defaultChecked={row.published === undefined ? true : Boolean(row.published)} />Published</label>
     <label className="wide">Links from this post, one per line: Label | URL<textarea name="links" rows={3} defaultValue={links}/></label>
     <div className="wide"><MarkdownEditor initial={text(row, "content_md")} draftKey={text(row, "id") || text(row, "slug") || "new"} /></div><button className="button button-small">Save article</button>
   </AdminActionForm>;

@@ -7,6 +7,7 @@ import { createSupabaseAdminClient, requireOwner } from "@/lib/supabase/server";
 import type { HomeSection, NavigationItem, SiteContent, SocialLink, SocialPlatform, TimelineEntry } from "@/lib/content/types";
 import { siteContent } from "@/content/seed";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, formatBytes } from "@/lib/upload-limits";
+import { formatIstDateTime, fromIstDateTimeInput } from "@/lib/india-time";
 
 export type AdminActionState = { error: string; success: string };
 
@@ -16,10 +17,10 @@ function revalidateSearchFiles() {
   revalidatePath("/rss.xml");
 }
 
-async function reportAdminAction(action: () => Promise<void>): Promise<AdminActionState> {
+async function reportAdminAction(action: () => Promise<string | void>): Promise<AdminActionState> {
   try {
-    await action();
-    return { error: "", success: "Saved. Changes are live." };
+    const message = await action();
+    return { error: "", success: message || "Saved. Changes are live." };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown database error.";
     return { error: `Could not save: ${message}`, success: "" };
@@ -96,19 +97,25 @@ export async function savePost(_previous: AdminActionState, form: FormData): Pro
   return reportAdminAction(() => savePostRecord(form));
 }
 
-async function saveBlogRecord(form: FormData) {
+async function saveBlogRecord(form: FormData): Promise<string> {
   await requireOwner();
   const id = value(form, "id");
   const title = value(form, "title");
   const coverUrl = await uploadCover(form, value(form, "cover_url"));
-  const publishedAt = value(form, "published_at");
+  const publishedAtInput = value(form, "published_at");
+  const publishedAtDate = publishedAtInput ? fromIstDateTimeInput(publishedAtInput) : null;
+  if (publishedAtInput && !publishedAtDate) throw new Error("That publish date is not valid. Pick the date and time again.");
   const published = checked(form, "published");
   const contentMd = value(form, "content_md");
   const words = contentMd.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length;
-  const record = { slug: slug(value(form, "slug") || title), title, excerpt: value(form, "excerpt"), cover_url: coverUrl, tags: value(form, "tags").split(",").map((item) => item.trim()).filter(Boolean), content_md: contentMd, links: parseExtraLinks(value(form, "links")), published, published_at: publishedAt ? new Date(publishedAt).toISOString() : published ? new Date().toISOString() : null, reading_time: Math.max(1, Math.round(words / 220)), updated_at: new Date().toISOString() };
+  const publishedAt = publishedAtDate ? publishedAtDate.toISOString() : published ? new Date().toISOString() : null;
+  const record = { slug: slug(value(form, "slug") || title), title, excerpt: value(form, "excerpt"), cover_url: coverUrl, tags: value(form, "tags").split(",").map((item) => item.trim()).filter(Boolean), content_md: contentMd, links: parseExtraLinks(value(form, "links")), published, published_at: publishedAt, reading_time: Math.max(1, Math.round(words / 220)), updated_at: new Date().toISOString() };
   const query = id ? admin().from("blogs").update(record).eq("id", id) : admin().from("blogs").insert(record);
   const { error } = await query; if (error) throw error;
   revalidatePath("/blog"); revalidatePath(`/blog/${record.slug}`); revalidatePath("/"); revalidatePath("/admin"); revalidateSearchFiles();
+  if (!published) return "Draft saved. Tick Published and save again to show it on the site.";
+  if (publishedAtDate && publishedAtDate.getTime() > Date.now()) return `Scheduled for ${formatIstDateTime(publishedAtDate.toISOString())} IST. It will appear on the site after that time.`;
+  return "Article published. It is live on the site now.";
 }
 
 export async function saveBlog(_previous: AdminActionState, form: FormData): Promise<AdminActionState> {
